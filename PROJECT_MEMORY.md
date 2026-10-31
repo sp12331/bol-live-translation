@@ -6,6 +6,7 @@ Read this file before making project decisions or changing code. It records the 
 
 - Product name: **Bol** (working name).
 - Goal: help people communicate across language barriers through spoken, visible translations.
+- Core use case: one person installs Bol; when the founder's Telugu-speaking girlfriend talks, Bol should help him understand her in Hindi through his earbuds in near-real time, then let him reply in Hindi with Telugu speech heard by her. The other person should not need to install an app. Prioritize a dedicated listening mode and natural back-and-forth, not only manual phrase translation.
 - Initial problem context: a Hindi speaker in Bengaluru feels anxious speaking with people who prefer another language.
 - First experiment: a website where a person speaks a phrase, sees speech recognition text and its translation, and hears the translation in a standard device voice.
 - Initial test pair: Hindi → English.
@@ -56,6 +57,7 @@ Read this file before making project decisions or changing code. It records the 
 ## Change log
 
 ### 2026-10-31
+- Founder clarified the core user problem: understand a Telugu-speaking girlfriend in Hindi through earbuds as she talks, then reply in Hindi with Telugu speech delivered for her to hear. The other person should not need Bol installed. This implies a dedicated listen mode and deliberate speaker/earbud audio routing in the Android MVP.
 - Founder confirmed that the recommended live phone test with Hindi ↔ Telugu conversation and earbuds was also completed and worked very well. Treat this as founder-reported success on the tested setup; broader device/user reliability is not yet established. Next product phase: define and prototype the Android app flow, including user-started background session and reliable Bluetooth audio routing.
 - Founder manually confirmed that the Prototype 08 typed T9 conversation test worked as expected. This is a user-reported result; the remaining next validation is live speech and Bluetooth earbud audio on a phone, since the desktop typed test did not verify microphone capture or physical audio routing.
 - T9 typed conversation test run on hosted Prototype 08 in desktop Chrome without microphone input, using the Hindi → Bengali pair and conversation mode ON. Typed `भैया, इंदिरानगर चलोगे? कितना लोगे?`; Bol displayed Bengali translation `ভাই, ইন্দিরানগর যাবেন? কত নেবেন?`, reported Bengali voice “Piya” speaking in 0.2s, flipped selectors to Bengali → Hindi, cleared the current boxes, and placed the turn in Earlier with Hindi → Bengali labels.
