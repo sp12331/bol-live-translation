@@ -6,27 +6,34 @@
 <style>
 :root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,sans-serif;color:#17231f;background:#f3f6f2}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 15% 5%,#e2efe7,transparent 45%),#f5f6f2}.wrap{max-width:980px;margin:auto;padding:32px 22px 54px}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:56px}.brand{font-weight:800;letter-spacing:-.04em;font-size:20px}.tag{font-size:12px;color:#567166;background:#e8f0e9;padding:8px 12px;border-radius:20px}.hero{max-width:700px;margin:0 auto 32px;text-align:center}.eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:.18em;color:#527665;font-weight:700}.hero h1{font-size:clamp(36px,7vw,64px);line-height:1.02;letter-spacing:-.055em;margin:16px 0}.hero p{color:#63736b;font-size:16px;line-height:1.6;margin:0 auto;max-width:560px}.panel{max-width:780px;margin:auto;background:#fff;border:1px solid #e4e9e3;border-radius:24px;padding:24px;box-shadow:0 18px 60px #213d2b0c}.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}.card{min-height:210px;border:1px solid #e8ece8;border-radius:16px;padding:18px;background:#fcfdfb}.label{font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:#738178;display:flex;justify-content:space-between}.language{color:#1d3028;font-size:14px;letter-spacing:0;text-transform:none}.text{font-size:20px;line-height:1.55;margin-top:22px;color:#1c2a23;white-space:pre-wrap}.placeholder{color:#a0aaa3}.selectors{display:flex;justify-content:center;align-items:center;gap:10px;margin:0 auto 18px}.selectors select{border:1px solid #dfe7df;border-radius:10px;padding:10px 34px 10px 12px;background:#fff;color:#26372e;font:inherit}.controls{display:flex;align-items:center;justify-content:center;gap:14px;padding:22px 0 8px}.mic{border:0;border-radius:99px;background:#176b4a;color:white;font-weight:700;padding:15px 24px;font-size:15px;cursor:pointer;box-shadow:0 8px 20px #176b4a2e}.mic:hover{background:#105a3e}.mic.live{background:#bc3f37;animation:pulse 1.5s infinite}@keyframes pulse{50%{box-shadow:0 0 0 9px #bc3f3724}}.clear{border:0;background:transparent;color:#58665e;padding:12px;cursor:pointer;font-weight:600}.status{text-align:center;color:#718077;font-size:13px;min-height:20px}.note{max-width:780px;margin:18px auto 0;color:#829087;font-size:12px;line-height:1.6;text-align:center}.foot{color:#849087;font-size:12px;text-align:center;margin-top:46px}.badge{color:#367255;font-weight:700}.swap{border:1px solid #dfe7df;background:#fff;border-radius:10px;padding:9px 12px;cursor:pointer;font:inherit;color:#26372e}.swap:hover{background:#eef4ef}.voice{text-align:center;font-size:12px;color:#6b7a71;margin:-6px 0 14px;min-height:16px}.voice.warn{color:#b0572c}
 @media(max-width:620px){.wrap{padding:22px 14px}.top{margin-bottom:40px}.row{grid-template-columns:1fr}.card{min-height:155px}.hero p{font-size:15px}.panel{padding:15px;border-radius:20px}}
-</style></head><body><main class="wrap"><header class="top"><div class="brand">bol<span style="color:#2a805b">.</span></div><div class="tag">EARLY WEB DEMO</div></header><section class="hero"><div class="eyebrow">Live voice translation</div><h1>Speak naturally.<br>Understand each other.</h1><p>Live speech recognition, translation and spoken playback across six languages.</p></section><section class="panel"><div class="selectors"><select id="from" aria-label="Spoken language"><option value="hi-IN" data-code="hi">Hindi</option><option value="en-US" data-code="en">English</option><option value="te-IN" data-code="te">Telugu</option><option value="kn-IN" data-code="kn">Kannada</option><option value="ta-IN" data-code="ta">Tamil</option><option value="bn-IN" data-code="bn">Bengali</option></select><button id="swap" class="swap" type="button" title="Switch direction" aria-label="Switch translation direction">⇄</button><select id="to" aria-label="Translate into"><option value="en-US" data-code="en" selected>English</option><option value="hi-IN" data-code="hi">Hindi</option><option value="te-IN" data-code="te">Telugu</option><option value="kn-IN" data-code="kn">Kannada</option><option value="ta-IN" data-code="ta">Tamil</option><option value="bn-IN" data-code="bn">Bengali</option></select></div><div id="voiceInfo" class="voice"></div><div class="row"><div class="card"><div class="label"><span>You speak</span><span id="fromLabel" class="language">Hindi</span></div><div id="source" class="text placeholder">Your speech will appear here…</div></div><div class="card"><div class="label"><span>Translation</span><span id="toLabel" class="language">English</span></div><div id="translated" class="text placeholder">Translation will appear here…</div></div></div><div class="controls"><button id="mic" class="mic">● &nbsp; Start speaking</button><button id="play" class="clear" disabled>▶ Play translation</button><button id="clear" class="clear">Clear</button></div><div class="controls" style="padding:0 0 10px;font-size:13px;color:#58665e"><label><input id="speak" type="checkbox" checked> Read translation aloud</label></div><div id="status" class="status">Press the button and allow microphone access.</div></section><p class="note"><b>Privacy:</b> this is not private or offline. In Chrome, your voice audio is sent to Google for speech recognition, and the recognized text is sent to MyMemory (a free online translation service). Don’t speak passwords, health, money or other sensitive details. Spoken playback uses your device’s own voices; if a language has no voice installed, you’ll see the translation as text only.</p><div class="foot"><span class="badge">Prototype 05</span> · Live voice translation</div></main><script>
-// ===== Bol prototype 05 =====
-// Flow: mic hears a phrase -> phrase is translated online -> translation shown -> read aloud.
-// Turn-taking: the mic pauses while the translation is being spoken, so Bol doesn't hear itself.
+</style></head><body><main class="wrap"><header class="top"><div class="brand">bol<span style="color:#2a805b">.</span></div><div class="tag">EARLY WEB DEMO</div></header><section class="hero"><div class="eyebrow">Live voice translation</div><h1>Speak naturally.<br>Understand each other.</h1><p>Live speech recognition, translation and spoken playback across six languages.</p></section><section class="panel"><div class="selectors"><select id="from" aria-label="Spoken language"><option value="hi-IN" data-code="hi">Hindi</option><option value="en-US" data-code="en">English</option><option value="te-IN" data-code="te">Telugu</option><option value="kn-IN" data-code="kn">Kannada</option><option value="ta-IN" data-code="ta">Tamil</option><option value="bn-IN" data-code="bn">Bengali</option></select><button id="swap" class="swap" type="button" title="Switch direction" aria-label="Switch translation direction">⇄</button><select id="to" aria-label="Translate into"><option value="en-US" data-code="en" selected>English</option><option value="hi-IN" data-code="hi">Hindi</option><option value="te-IN" data-code="te">Telugu</option><option value="kn-IN" data-code="kn">Kannada</option><option value="ta-IN" data-code="ta">Tamil</option><option value="bn-IN" data-code="bn">Bengali</option></select></div><div id="voiceInfo" class="voice"></div><div class="row"><div class="card"><div class="label"><span>You speak</span><span id="fromLabel" class="language">Hindi</span></div><div id="source" class="text placeholder">Your speech will appear here…</div></div><div class="card"><div class="label"><span>Translation</span><span id="toLabel" class="language">English</span></div><div id="translated" class="text placeholder">Translation will appear here…</div></div></div><div class="controls"><button id="mic" class="mic">● &nbsp; Start speaking</button><button id="play" class="clear" disabled>▶ Play translation</button><button id="clear" class="clear">Clear</button></div><div class="controls" style="padding:0 0 10px;font-size:13px;color:#58665e;flex-wrap:wrap;gap:6px 14px"><label><input id="speak" type="checkbox" checked> Read translation aloud</label>&nbsp;&nbsp;&nbsp;<label><input id="autoswap" type="checkbox" checked> Conversation mode (flip languages after each turn)</label></div><div id="status" class="status">Press the button and allow microphone access.</div></section><p class="note"><b>Privacy:</b> this is not private or offline. In Chrome, your voice audio is sent to Google for speech recognition, and the recognized text is sent to Google Translate’s free web service (MyMemory is used as a backup). Don’t speak passwords, health, money or other sensitive details. Spoken playback uses your device’s own voices; if a language has no voice installed, you’ll see the translation as text only.</p><div class="foot"><span class="badge">Prototype 06</span> · Live voice translation</div></main><script>
+// ===== Bol prototype 06 =====
+// Flow: you speak -> 4 seconds of silence ends your turn -> the whole turn is translated
+// -> shown and read aloud -> (conversation mode) languages flip so the other person can reply.
+// Turn-taking: the mic pauses while a translation is being spoken, so Bol doesn't hear itself.
 
 const $ = (s) => document.querySelector(s);
 const sourceEl = $('#source'), targetEl = $('#translated'), statusEl = $('#status');
 const mic = $('#mic'), playBtn = $('#play'), fromSelect = $('#from'), toSelect = $('#to');
-const voiceInfo = $('#voiceInfo'), speakToggle = $('#speak');
+const voiceInfo = $('#voiceInfo'), speakToggle = $('#speak'), autoSwapToggle = $('#autoswap');
 const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 const hasTTS = 'speechSynthesis' in window;
+const TURN_PAUSE_MS = window.BOL_TURN_PAUSE_MS || 4000;   // silence that ends a turn
+const ONE_PHRASE_MODE = /Android/i.test(navigator.userAgent);
 
 const state = {
   recognition: null,
   listening: false,   // user has pressed Start
   speaking: false,    // a translation is being read aloud right now
-  session: 0,         // bumps on Clear / language change, so old results are thrown away
-  finalText: '',
-  translatedText: '',
-  pendingSegment: '',
+  session: 0,         // bumps on Clear / manual language change, so old results are thrown away
+  finalText: '',      // what was heard this turn
+  translatedText: '', // its translation
+  pendingSegment: '', // heard but not yet sent for translation
   segmentTimer: null,
+  turnFresh: false,   // languages just flipped: the next words start a new turn on screen
+  lastPhrase: '',
+  lastTarget: null,
+  lastLatency: '',
   translationQueue: Promise.resolve(),
   speechQueue: Promise.resolve(),
 };
@@ -34,10 +41,12 @@ const state = {
 // ---------- small helpers ----------
 const code = (sel) => sel.selectedOptions[0].dataset.code;   // "hi"
 const name = (sel) => sel.selectedOptions[0].text;           // "Hindi"
+const currentTarget = () => ({ tag: toSelect.value, code: code(toSelect), name: name(toSelect) });
 function setStatus(s) { statusEl.textContent = s; }
 function setSource(t) { sourceEl.textContent = t || 'Your speech will appear here…'; sourceEl.classList.toggle('placeholder', !t); }
 function setTarget(t) { targetEl.textContent = t || 'Translation will appear here…'; targetEl.classList.toggle('placeholder', !t); playBtn.disabled = !t; }
 function decodeEntities(t) { const el = document.createElement('textarea'); el.innerHTML = t; return el.value; }
+function updateLabels() { $('#fromLabel').textContent = name(fromSelect); $('#toLabel').textContent = name(toSelect); }
 
 // ---------- voices (text-to-speech) ----------
 function loadVoices() {
@@ -77,14 +86,22 @@ function resumeListening() {
     if (state.listening && !state.speaking) { try { state.recognition.start(); } catch {} }
   }, 150);
 }
+function listeningStatus() {
+  setStatus(`Listening… speak in ${name(fromSelect)}. A ${TURN_PAUSE_MS / 1000}s pause ends the turn.`);
+}
 
-function speak(text, session) {
-  if (!hasTTS || !text) return;
+// Reads `text` aloud in the target language, then calls afterSpoken (e.g. to flip languages).
+function speak(text, session, target, afterSpoken) {
+  if (!hasTTS || !text) { if (afterSpoken) afterSpoken(); return; }
   state.speechQueue = state.speechQueue.then(async () => {
     if (session !== state.session) return;            // user cleared / changed language
     const voices = await loadVoices();
-    const voice = findVoice(voices, toSelect.value, code(toSelect));
-    if (!voice) { setStatus(`No ${name(toSelect)} voice on this device, so the translation is text only.`); return; }
+    const voice = findVoice(voices, target.tag, target.code);
+    if (!voice) {
+      setStatus(`No ${target.name} voice on this device, so the translation is text only.`);
+      if (afterSpoken) afterSpoken();
+      return;
+    }
 
     await new Promise((resolve) => {
       const u = new SpeechSynthesisUtterance(text);
@@ -93,7 +110,8 @@ function speak(text, session) {
       const finish = () => {
         if (done) return; done = true; clearTimeout(timer); clearInterval(poll);
         state.speaking = false;
-        if (state.listening) { setStatus('Listening… speak in ' + name(fromSelect) + '.'); resumeListening(); }
+        if (afterSpoken && session === state.session) afterSpoken();
+        if (state.listening) { listeningStatus(); resumeListening(); }
         else setStatus('Mic off. Press Start speaking to continue.');
         resolve();
       };
@@ -104,20 +122,35 @@ function speak(text, session) {
       };
       state.speaking = true;
       pauseListening();
-      setStatus(`🔊 Speaking in ${name(toSelect)}… (translated in ${state.lastLatency || '?'}s, mic paused)`);
+      setStatus(`🔊 Speaking in ${target.name}… (translated in ${state.lastLatency || '?'}s, mic paused)`);
       speechSynthesis.resume();        // un-sticks Chrome if it got stuck in "paused"
       speechSynthesis.speak(u);
-      // Android sometimes never reports "ended", which used to keep the mic paused for many seconds.
-      // So also watch the speaker directly: once it has gone quiet, carry on.
+      // Android sometimes never reports "ended". Watch the speaker directly: once quiet, carry on.
       let started = false, quietTicks = 0;
       poll = setInterval(() => {
         if (speechSynthesis.speaking) { started = true; quietTicks = 0; return; }
         if (started && ++quietTicks >= 2) finish();     // quiet for ~0.4s after speaking
       }, 200);
-      // last-resort safety net, sized to the text (~12 chars/second) instead of a flat 8s+
+      // last-resort safety net, sized to the text (~12 chars/second)
       timer = setTimeout(() => { speechSynthesis.cancel(); finish(); }, 2500 + text.length * 90);
     });
   }).catch(() => {});
+}
+
+// ---------- conversation mode: flip languages after each turn ----------
+function flipForNextTurn() {
+  const f = fromSelect.value;
+  fromSelect.value = toSelect.value;
+  toSelect.value = f;
+  updateLabels();
+  showVoiceInfo();
+  state.turnFresh = true;
+  state.lastPhrase = '';
+  if (state.recognition) {
+    state.recognition.lang = fromSelect.value;
+    // If the mic is running in the old language, restart it in the new one.
+    if (state.listening && !state.speaking) { try { state.recognition.stop(); } catch {} }
+  }
 }
 
 // ---------- translation ----------
@@ -127,18 +160,28 @@ const CJK = /[぀-ヿ㐀-鿿가-힯]/;
 
 // Returns a problem message, or '' if the result passes basic checks.
 // These checks catch obviously wrong scripts. They can NOT tell if the meaning is right.
-function checkTranslation(input, result, from, to) {
+function checkTranslation(input, result, to, toName) {
   if (!result) return 'Translation came back empty. Try saying it again.';
   if (result.trim().toLowerCase() === input.trim().toLowerCase()) return 'The phrase came back untranslated. Try a longer, complete sentence.';
   if (CJK.test(result)) return 'The result had unrelated (e.g. Japanese) characters, so it was hidden. Try a longer phrase.';
-  if (SCRIPTS[to] && !SCRIPTS[to].test(result)) return `The result wasn’t in ${name(toSelect)} script, so it was hidden. Try again.`;
+  if (SCRIPTS[to] && !SCRIPTS[to].test(result)) return `The result wasn’t in ${toName} script, so it was hidden. Try again.`;
   if (to === 'en' && ANY_INDIC.test(result)) return 'The result wasn’t in English, so it was hidden. Try a longer phrase.';
   return '';
 }
 
-// MyMemory mixes two sources: crowd-submitted "memories" (often junk, e.g. half-romanized
-// Hindi) and a proper machine translation (marked "MT!"). Prefer the machine translation,
-// unless a crowd entry is a near-exact, high-quality match.
+// Main engine: Google Translate's free web endpoint. No key, much better for Indian languages,
+// but unofficial — it can be rate-limited or switched off by Google at any time.
+async function viaGoogle(text, from, to, signal) {
+  const url = 'https://translate.googleapis.com/translate_a/single?client=gtx&dt=t&sl=' + from + '&tl=' + to + '&q=' + encodeURIComponent(text);
+  const r = await fetch(url, { signal });
+  if (!r.ok) throw new Error(r.status === 429 ? 'limit' : 'service');
+  const j = await r.json();
+  const out = (Array.isArray(j) && Array.isArray(j[0]) ? j[0] : []).map((x) => (x && x[0]) || '').join('').trim();
+  if (!out) throw new Error('service');
+  return out;
+}
+
+// Backup engine: MyMemory. Prefer its machine translation ("MT!") over crowd-submitted memories.
 function pickBestTranslation(j) {
   const fallback = (j.responseData && j.responseData.translatedText) || '';
   const matches = Array.isArray(j.matches) ? j.matches : [];
@@ -148,41 +191,52 @@ function pickBestTranslation(j) {
   if (mt) return mt.translation;
   return fallback;
 }
+async function viaMyMemory(text, from, to, signal) {
+  const url = 'https://api.mymemory.translated.net/get?q=' + encodeURIComponent(text) + '&langpair=' + from + '|' + to;
+  const r = await fetch(url, { signal });
+  if (r.status === 429) throw new Error('limit');
+  if (!r.ok) throw new Error('service');
+  const j = await r.json();
+  const out = decodeEntities(pickBestTranslation(j)).trim();
+  if (Number(j.responseStatus) === 429 || /MYMEMORY WARNING|USED ALL AVAILABLE FREE/i.test(out)) throw new Error('limit');
+  if (Number(j.responseStatus) !== 200) throw new Error('service');
+  return out;
+}
 
 function translate(text) {
   if (!text.trim()) return;
-  const session = state.session, from = code(fromSelect), to = code(toSelect);
+  const session = state.session, from = code(fromSelect), target = currentTarget();
   const t0 = performance.now();
   state.translationQueue = state.translationQueue.then(async () => {
     if (session !== state.session) return;
     setStatus('Translating…');
     let result = '', problem = '';
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), 10000);
     try {
-      const ctrl = new AbortController();
-      const t = setTimeout(() => ctrl.abort(), 10000);
-      const url = 'https://api.mymemory.translated.net/get?q=' + encodeURIComponent(text) + '&langpair=' + from + '|' + to;
-      const r = await fetch(url, { signal: ctrl.signal });
-      clearTimeout(t);
-      if (r.status === 429) throw new Error('limit');
-      if (!r.ok) throw new Error('service');
-      const j = await r.json();
-      result = decodeEntities(pickBestTranslation(j)).trim();
-      if (Number(j.responseStatus) === 429 || /MYMEMORY WARNING|USED ALL AVAILABLE FREE/i.test(result)) throw new Error('limit');
-      if (Number(j.responseStatus) !== 200) throw new Error('service');
+      try { result = await viaGoogle(text, from, target.code, ctrl.signal); }
+      catch (e) { if (e.name === 'AbortError') throw e; result = await viaMyMemory(text, from, target.code, ctrl.signal); }
     } catch (e) {
-      problem = e.message === 'limit' ? 'Free translation limit for today is used up (MyMemory). Try again later.'
+      problem = e.message === 'limit' ? 'The free translation services are busy or out of quota. Try again in a bit.'
               : e.name === 'AbortError' || e instanceof TypeError ? 'Couldn’t reach the translation service. Check your internet and try again.'
               : 'The translation service returned an error. Try again.';
     }
+    clearTimeout(t);
     if (session !== state.session) return;            // stale: user cleared meanwhile
-    problem = problem || checkTranslation(text, result, from, to);
+    problem = problem || checkTranslation(text, result, target.code, target.name);
     if (problem) { setStatus(problem); return; }
 
     state.lastLatency = ((performance.now() - t0) / 1000).toFixed(1);
+    state.lastTarget = target;
     state.translatedText += (state.translatedText ? ' ' : '') + result;
     setTarget(state.translatedText);
-    if (speakToggle.checked) speak(result, session);
-    else setStatus(`Translated in ${state.lastLatency}s. ` + (state.listening ? 'Listening…' : ''));
+    const endTurn = () => { if (autoSwapToggle.checked && state.listening && session === state.session) flipForNextTurn(); };
+    if (speakToggle.checked) speak(result, session, target, endTurn);
+    else {
+      setStatus(`Translated in ${state.lastLatency}s.`);
+      endTurn();
+      if (state.listening) setTimeout(listeningStatus, 1200);
+    }
   });
 }
 
@@ -191,6 +245,19 @@ function flushSegment() {
   const segment = state.pendingSegment.trim();
   state.pendingSegment = '';
   if (segment) translate(segment);
+}
+// Wait for TURN_PAUSE_MS of silence before translating, so a whole turn goes out together.
+function scheduleTurnEnd() {
+  clearTimeout(state.segmentTimer);
+  state.segmentTimer = setTimeout(flushSegment, TURN_PAUSE_MS);
+  if (!state.speaking) setStatus(`Heard you. Translating after a ${TURN_PAUSE_MS / 1000}s pause… (keep talking to add more)`);
+}
+// The first words after the languages flipped start a new turn on screen.
+function startTurnIfFresh() {
+  if (!state.turnFresh) return;
+  state.turnFresh = false;
+  state.finalText = ''; state.translatedText = '';
+  setTarget('');
 }
 
 // ---------- microphone ----------
@@ -201,21 +268,6 @@ const RECOGNITION_ERRORS = {
   'network': 'Speech recognition needs internet (Chrome sends your audio to Google). Check your connection.',
   'language-not-supported': () => `${name(fromSelect)} speech recognition isn’t supported in this browser.`,
 };
-
-const ONE_PHRASE_MODE = /Android/i.test(navigator.userAgent);
-
-// Some browsers send results that repeat earlier ones ("kya", "kya kar", "kya kar rahe ho").
-// Keep the growing version instead of gluing every copy together.
-function mergeResults(texts) {
-  let out = '';
-  for (const t of texts) {
-    if (!t) continue;
-    if (!out || t.startsWith(out)) out = t;          // t is a longer copy of what we have
-    else if (out.startsWith(t) || out.endsWith(t)) continue;   // t is already included
-    else out += ' ' + t;
-  }
-  return out;
-}
 
 // "a b c a b c d" -> "a b c d": drops a word run that is immediately said again.
 function collapseRepeats(text) {
@@ -251,29 +303,30 @@ function start() {
   rec.onstart = () => {
     if (state.recognition !== rec) return;
     mic.classList.add('live');
-    mic.innerHTML = '■ &nbsp; Stop speaking';
-    if (!state.speaking) setStatus('Listening… speak in ' + name(fromSelect) + '.');
+    mic.innerHTML = '■ &nbsp; Stop';
+    if (!state.speaking && !state.pendingSegment) listeningStatus();
   };
   rec.onresult = (e) => {
     if (state.recognition !== rec) return;
+    clearTimeout(state.segmentTimer);   // still talking: the pause starts over
+    startTurnIfFresh();
     if (ONE_PHRASE_MODE) {
-      // On Android the newest result already holds the whole phrase heard so far; earlier
-      // results are older drafts of it. Gluing them together is what repeated words.
+      // On Android the newest result already holds the whole phrase heard so far.
       phraseText = collapseRepeats(e.results[e.results.length - 1][0].transcript.trim());
       setSource((state.finalText + ' ' + phraseText).trim());
       return;   // committed in onend, when the phrase is over
     }
-    let interim = '';
+    let interim = '', gotFinal = false;
     for (let i = e.resultIndex; i < e.results.length; i++) {
       const part = e.results[i][0].transcript.trim();
       if (e.results[i].isFinal) {
         state.finalText += (state.finalText ? ' ' : '') + part;
         state.pendingSegment += (state.pendingSegment ? ' ' : '') + part;
-        clearTimeout(state.segmentTimer);
-        state.segmentTimer = setTimeout(flushSegment, 1100);   // wait a beat in case the sentence continues
+        gotFinal = true;
       } else interim += part + ' ';
     }
     setSource((state.finalText + ' ' + interim).trim());
+    if (state.pendingSegment && (gotFinal || !interim)) scheduleTurnEnd();
   };
   rec.onerror = (e) => {
     if (state.recognition !== rec) return;
@@ -291,7 +344,7 @@ function start() {
       state.pendingSegment += (state.pendingSegment ? ' ' : '') + phraseText;
       phraseText = '';
       setSource(state.finalText);
-      flushSegment();   // the phrase is complete, translate right away
+      if (state.listening) scheduleTurnEnd(); else flushSegment();
     }
     // Browsers end recognition on their own every so often; restart unless user stopped or we're speaking.
     if (state.listening && !state.speaking) { try { rec.start(); } catch {} }
@@ -306,7 +359,7 @@ function stop() {
   mic.classList.remove('live');
   mic.innerHTML = '● &nbsp; Start speaking';
   if (state.recognition) { try { state.recognition.stop(); } catch {} }   // late final words still arrive & get translated
-  flushSegment();
+  flushSegment();   // pressing Stop ends the turn right away
   setStatus(state.finalText.trim() ? 'Mic off. Press Start speaking to continue.' : 'Ready when you are.');
 }
 
@@ -317,6 +370,7 @@ function resetAll(message) {
   state.session++;
   clearTimeout(state.segmentTimer);
   state.pendingSegment = ''; state.finalText = ''; state.translatedText = ''; state.lastPhrase = '';
+  state.turnFresh = false;
   state.translationQueue = Promise.resolve();
   state.speechQueue = Promise.resolve();
   state.speaking = false;
@@ -326,8 +380,7 @@ function resetAll(message) {
 }
 
 function onLanguageChange() {
-  $('#fromLabel').textContent = name(fromSelect);
-  $('#toLabel').textContent = name(toSelect);
+  updateLabels();
   resetAll();
   showVoiceInfo();
 }
@@ -336,9 +389,9 @@ function onLanguageChange() {
 mic.addEventListener('click', () => (state.listening ? stop() : start()));
 playBtn.addEventListener('click', () => {
   if (!state.translatedText) return;
-  if (hasTTS) speechSynthesis.cancel();      // stop whatever is playing, replay the full translation
+  if (hasTTS) speechSynthesis.cancel();      // stop whatever is playing, replay the last translation
   state.speechQueue = Promise.resolve();
-  speak(state.translatedText, state.session);
+  speak(state.translatedText, state.session, state.lastTarget || currentTarget());
 });
 $('#clear').addEventListener('click', () => resetAll());
 fromSelect.addEventListener('change', onLanguageChange);
