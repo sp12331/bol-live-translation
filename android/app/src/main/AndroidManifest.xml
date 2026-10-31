@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!-- Download translation models the first time -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <!-- Hear the conversation -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <!-- Keep the session running with the screen locked (Android 9+ / 14+ typed services) -->
