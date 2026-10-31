@@ -17,9 +17,9 @@ import android.os.Looper
  * The conversation session, running as a "microphone" foreground service so it keeps
  * going with the screen locked.
  *
- * Step 2: listens and shows what it heard. A turn ends after 4 seconds of silence (or the
+ * Step 3: listens, shows what it heard, and translates each finished turn on the phone (ML Kit). A turn ends after 4 seconds of silence (or the
  * "Next speaker" button); then the language flips, like the website's conversation mode.
- * Translation and speech come in the next steps.
+ * Speaking the translation aloud comes in step 4.
  */
 class SessionService : Service() {
 
@@ -31,8 +31,9 @@ class SessionService : Service() {
         private const val NOTIFICATION_ID = 1
         private const val TURN_PAUSE_MS = 4000L
 
-        /** The two languages of the conversation: (speech tag, display name). */
-        val LANGUAGES = listOf("hi-IN" to "Hindi", "te-IN" to "Telugu")
+        /** The two languages of the conversation: speech tag, display name, translation code. */
+        data class Lang(val tag: String, val name: String, val code: String)
+        val LANGUAGES = listOf(Lang("hi-IN", "Hindi", "hi"), Lang("te-IN", "Telugu", "te"))
 
         fun start(context: Context) {
             context.startForegroundService(Intent(context, SessionService::class.java).setAction(ACTION_START))
@@ -52,6 +53,8 @@ class SessionService : Service() {
     private var speakerIndex = 0              // which of LANGUAGES is speaking now
     private var turnText = ""                  // phrases heard so far this turn
     private val endTurn = Runnable { finishTurn() }
+    private var translator: BolTranslator? = null
+    private var nextTurnId = 1L
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -93,14 +96,22 @@ class SessionService : Service() {
         }
         listener = l
         l.start(currentTag())
+
+        // Translation models: downloaded once per language, then they work offline.
+        val t = BolTranslator()
+        translator = t
+        t.prepare(LANGUAGES[0].code, LANGUAGES[1].code,
+            onReady = { SessionState.update { it.copy(modelsReady = true) } },
+            onError = { msg -> SessionState.update { it.copy(status = "Couldn't download translation models ($msg). Check internet; Bol will retry on the next turn.") } }
+        )
         // Not sticky: if Android kills the session, it should not silently restart listening.
         return START_NOT_STICKY
     }
 
     // ---------- turns ----------
 
-    private fun currentTag() = LANGUAGES[speakerIndex].first
-    private fun currentName() = LANGUAGES[speakerIndex].second
+    private fun currentTag() = LANGUAGES[speakerIndex].tag
+    private fun currentName() = LANGUAGES[speakerIndex].name
     private fun listeningStatus() = "Listening for ${currentName()}… a 4-second pause ends the turn."
 
     /** Words still being spoken: show them, and the 4-second pause starts over. */
@@ -119,23 +130,42 @@ class SessionService : Service() {
         main.postDelayed(endTurn, TURN_PAUSE_MS)
     }
 
-    /** End the turn: save it to history and flip to the other language. */
+    /** End the turn: save it to history, translate it, and flip to the other language. */
     private fun finishTurn() {
         main.removeCallbacks(endTurn)
         val finished = turnText
-        val who = currentName()
+        val from = LANGUAGES[speakerIndex]
+        val to = LANGUAGES[1 - speakerIndex]
         turnText = ""
         speakerIndex = 1 - speakerIndex
+
+        val turn = if (finished.isBlank()) null else Turn(nextTurnId++, from.name, finished, to.name)
         SessionState.update {
             it.copy(
                 language = currentName(),
                 current = "",
                 status = listeningStatus(),
-                history = if (finished.isBlank()) it.history else (listOf(Turn(who, finished)) + it.history).take(20)
+                history = if (turn == null) it.history else (listOf(turn) + it.history).take(20)
             )
         }
         listener?.switchTo(currentTag())
         refreshNotification()
+
+        if (turn != null) translateTurn(turn, from.code, to.code)
+    }
+
+    private fun translateTurn(turn: Turn, fromCode: String, toCode: String) {
+        val t = translator ?: return
+        t.translate(turn.text, fromCode, toCode,
+            onResult = { result -> setTranslation(turn.id, result.ifBlank { "(no translation)" }) },
+            onError = { msg -> setTranslation(turn.id, "⚠ Couldn't translate: $msg") }
+        )
+    }
+
+    private fun setTranslation(id: Long, text: String) {
+        SessionState.update { s ->
+            s.copy(history = s.history.map { if (it.id == id) it.copy(translation = text) else it })
+        }
     }
 
     private fun join(a: String, b: String) = listOf(a, b).filter { it.isNotBlank() }.joinToString(" ")
@@ -146,6 +176,8 @@ class SessionService : Service() {
         main.removeCallbacks(endTurn)
         listener?.stop()
         listener = null
+        translator?.close()
+        translator = null
         stopForeground(STOP_FOREGROUND_REMOVE)
         SessionState.update { it.copy(running = false, current = "", status = "Session stopped.") }
         stopSelf()
@@ -155,6 +187,8 @@ class SessionService : Service() {
         main.removeCallbacks(endTurn)
         listener?.stop()
         listener = null
+        translator?.close()
+        translator = null
         if (SessionState.running) SessionState.update { it.copy(running = false, current = "") }
         super.onDestroy()
     }

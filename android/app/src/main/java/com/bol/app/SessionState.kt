@@ -3,8 +3,17 @@ package com.bol.app
 import android.os.Handler
 import android.os.Looper
 
-/** One finished turn: who spoke (language name) and what was heard. */
-data class Turn(val language: String, val text: String)
+/**
+ * One finished turn: who spoke (language name), what was heard, and its translation.
+ * [translation] is null while it is still being translated.
+ */
+data class Turn(
+    val id: Long,
+    val language: String,
+    val text: String,
+    val targetLanguage: String,
+    val translation: String? = null
+)
 
 /** Everything the screen needs to show about the current session. */
 data class Snapshot(
@@ -12,7 +21,8 @@ data class Snapshot(
     val language: String = "Hindi",   // the language Bol is listening for right now
     val status: String = "",
     val current: String = "",         // what has been heard so far in this turn
-    val history: List<Turn> = emptyList()
+    val history: List<Turn> = emptyList(),   // newest first
+    val modelsReady: Boolean = false
 )
 
 /**

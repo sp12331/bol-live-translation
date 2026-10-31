@@ -28,6 +28,8 @@ class MainActivity : Activity() {
     private lateinit var button: Button
     private lateinit var nextButton: Button
     private lateinit var history: TextView
+    private lateinit var translated: TextView
+    private lateinit var translatedLabel: TextView
     private val onChange: (Snapshot) -> Unit = { render(it) }
 
     private val green = Color.parseColor("#176B4A")
@@ -108,6 +110,29 @@ class MainActivity : Activity() {
             LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
         ).apply { topMargin = px(10) })
 
+        translatedLabel = TextView(this).apply {
+            textSize = 13f
+            setTypeface(typeface, Typeface.BOLD)
+            setTextColor(quiet)
+            gravity = Gravity.CENTER
+            setPadding(0, px(18), 0, 0)
+        }
+        root.addView(translatedLabel)
+
+        translated = TextView(this).apply {
+            textSize = 22f
+            setTextColor(ink)
+            gravity = Gravity.CENTER
+            setPadding(px(16), px(16), px(16), px(16))
+            background = GradientDrawable().apply {
+                cornerRadius = px(16).toFloat()
+                setColor(Color.parseColor("#E8F0E9"))
+            }
+        }
+        root.addView(translated, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+        ).apply { topMargin = px(8) })
+
         nextButton = Button(this).apply {
             text = "Next speaker  ⇄"
             textSize = 15f
@@ -140,9 +165,10 @@ class MainActivity : Activity() {
         ))
 
         root.addView(TextView(this).apply {
-            text = "Test build · step 2 of Milestone 1: listening only.\n" +
-                "It shows what it hears. It does not translate or speak yet.\n" +
-                "Listening uses Google's speech service (your voice is sent to Google)."
+            text = "Test build · step 3 of Milestone 1: listening + translation.\n" +
+                "It shows the translation but does not speak it yet.\n" +
+                "Listening uses Google's speech service (your voice is sent to Google). " +
+                "Translation runs on this phone (ML Kit); the first time it downloads the Hindi and Telugu models."
             textSize = 12f
             setTextColor(quiet)
             gravity = Gravity.CENTER
@@ -186,8 +212,23 @@ class MainActivity : Activity() {
             else -> "Ready. Tap Start session while Bol is open."
         }
 
+        val latest = s.history.firstOrNull()
+        translatedLabel.visibility = if (latest != null) View.VISIBLE else View.GONE
+        translated.visibility = if (latest != null) View.VISIBLE else View.GONE
+        if (latest != null) {
+            translatedLabel.text = "LAST TURN IN ${latest.targetLanguage.uppercase()}"
+            translated.text = latest.translation ?: "Translating…"
+            translated.setTextColor(if (latest.translation == null) quiet else ink)
+        }
+
+        if (s.running && !s.modelsReady) {
+            status.text = "⬇ Preparing Hindi and Telugu translation (first time only, needs internet)…\n" + status.text
+        }
+
         history.text = if (s.history.isEmpty()) "" else
-            "EARLIER\n" + s.history.joinToString("\n\n") { "${it.language}:  ${it.text}" }
+            "EARLIER\n" + s.history.joinToString("\n\n") {
+                "${it.language}:  ${it.text}\n→ ${it.targetLanguage}:  ${it.translation ?: "translating…"}"
+            }
     }
 
     private fun onButton() {
