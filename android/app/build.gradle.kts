@@ -11,8 +11,8 @@ android {
         applicationId = "com.bol.app"
         minSdk = 26          // Android 8.0
         targetSdk = 35
-        versionCode = 2
-        versionName = "0.2-step2-listening"
+        versionCode = 3
+        versionName = "0.3-step3-translation"
     }
 
     // Shared TEST-ONLY signing key, so each new test APK installs as an update over the last one.
@@ -41,6 +41,7 @@ android {
     }
 }
 
-// Step 1 deliberately uses no extra libraries, only what Android itself provides.
 dependencies {
+    // On-device translation (Hindi <-> Telugu). Models download once, then work offline.
+    implementation("com.google.mlkit:translate:17.0.3")
 }
