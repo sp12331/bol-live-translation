@@ -6,8 +6,8 @@
 <style>
 :root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,sans-serif;color:#17231f;background:#f3f6f2}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 15% 5%,#e2efe7,transparent 45%),#f5f6f2}.wrap{max-width:980px;margin:auto;padding:32px 22px 54px}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:56px}.brand{font-weight:800;letter-spacing:-.04em;font-size:20px}.tag{font-size:12px;color:#567166;background:#e8f0e9;padding:8px 12px;border-radius:20px}.hero{max-width:700px;margin:0 auto 32px;text-align:center}.eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:.18em;color:#527665;font-weight:700}.hero h1{font-size:clamp(36px,7vw,64px);line-height:1.02;letter-spacing:-.055em;margin:16px 0}.hero p{color:#63736b;font-size:16px;line-height:1.6;margin:0 auto;max-width:560px}.panel{max-width:780px;margin:auto;background:#fff;border:1px solid #e4e9e3;border-radius:24px;padding:24px;box-shadow:0 18px 60px #213d2b0c}.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}.card{min-height:210px;border:1px solid #e8ece8;border-radius:16px;padding:18px;background:#fcfdfb}.label{font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:#738178;display:flex;justify-content:space-between}.language{color:#1d3028;font-size:14px;letter-spacing:0;text-transform:none}.text{font-size:20px;line-height:1.55;margin-top:22px;color:#1c2a23;white-space:pre-wrap}.placeholder{color:#a0aaa3}.selectors{display:flex;justify-content:center;align-items:center;gap:10px;margin:0 auto 18px}.selectors select{border:1px solid #dfe7df;border-radius:10px;padding:10px 34px 10px 12px;background:#fff;color:#26372e;font:inherit}.controls{display:flex;align-items:center;justify-content:center;gap:14px;padding:22px 0 8px}.mic{border:0;border-radius:99px;background:#176b4a;color:white;font-weight:700;padding:15px 24px;font-size:15px;cursor:pointer;box-shadow:0 8px 20px #176b4a2e}.mic:hover{background:#105a3e}.mic.live{background:#bc3f37;animation:pulse 1.5s infinite}@keyframes pulse{50%{box-shadow:0 0 0 9px #bc3f3724}}.clear{border:0;background:transparent;color:#58665e;padding:12px;cursor:pointer;font-weight:600}.status{text-align:center;color:#718077;font-size:13px;min-height:20px}.note{max-width:780px;margin:18px auto 0;color:#829087;font-size:12px;line-height:1.6;text-align:center}.foot{color:#849087;font-size:12px;text-align:center;margin-top:46px}.badge{color:#367255;font-weight:700}.swap{border:1px solid #dfe7df;background:#fff;border-radius:10px;padding:9px 12px;cursor:pointer;font:inherit;color:#26372e}.swap:hover{background:#eef4ef}.voice{text-align:center;font-size:12px;color:#6b7a71;margin:-6px 0 14px;min-height:16px}.voice.warn{color:#b0572c}
 @media(max-width:620px){.wrap{padding:22px 14px}.top{margin-bottom:40px}.row{grid-template-columns:1fr}.card{min-height:155px}.hero p{font-size:15px}.panel{padding:15px;border-radius:20px}}
-</style></head><body><main class="wrap"><header class="top"><div class="brand">bol<span style="color:#2a805b">.</span></div><div class="tag">EARLY WEB DEMO</div></header><section class="hero"><div class="eyebrow">Live voice translation</div><h1>Speak naturally.<br>Understand each other.</h1><p>Live speech recognition, translation and spoken playback across six languages.</p></section><section class="panel"><div class="selectors"><select id="from" aria-label="Spoken language"><option value="hi-IN" data-code="hi">Hindi</option><option value="en-US" data-code="en">English</option><option value="te-IN" data-code="te">Telugu</option><option value="kn-IN" data-code="kn">Kannada</option><option value="ta-IN" data-code="ta">Tamil</option><option value="bn-IN" data-code="bn">Bengali</option></select><button id="swap" class="swap" type="button" title="Switch direction" aria-label="Switch translation direction">⇄</button><select id="to" aria-label="Translate into"><option value="en-US" data-code="en" selected>English</option><option value="hi-IN" data-code="hi">Hindi</option><option value="te-IN" data-code="te">Telugu</option><option value="kn-IN" data-code="kn">Kannada</option><option value="ta-IN" data-code="ta">Tamil</option><option value="bn-IN" data-code="bn">Bengali</option></select></div><div id="voiceInfo" class="voice"></div><div class="row"><div class="card"><div class="label"><span>You speak</span><span id="fromLabel" class="language">Hindi</span></div><div id="source" class="text placeholder">Your speech will appear here…</div></div><div class="card"><div class="label"><span>Translation</span><span id="toLabel" class="language">English</span></div><div id="translated" class="text placeholder">Translation will appear here…</div></div></div><div class="controls"><button id="mic" class="mic">● &nbsp; Start speaking</button><button id="play" class="clear" disabled>▶ Play translation</button><button id="clear" class="clear">Clear</button></div><div class="controls" style="padding:0 0 10px;font-size:13px;color:#58665e"><label><input id="speak" type="checkbox" checked> Read translation aloud</label></div><div id="status" class="status">Press the button and allow microphone access.</div></section><p class="note"><b>Privacy:</b> this is not private or offline. In Chrome, your voice audio is sent to Google for speech recognition, and the recognized text is sent to MyMemory (a free online translation service). Don’t speak passwords, health, money or other sensitive details. Spoken playback uses your device’s own voices; if a language has no voice installed, you’ll see the translation as text only.</p><div class="foot"><span class="badge">Prototype 03</span> · Live voice translation</div></main><script>
-// ===== Bol prototype 02 =====
+</style></head><body><main class="wrap"><header class="top"><div class="brand">bol<span style="color:#2a805b">.</span></div><div class="tag">EARLY WEB DEMO</div></header><section class="hero"><div class="eyebrow">Live voice translation</div><h1>Speak naturally.<br>Understand each other.</h1><p>Live speech recognition, translation and spoken playback across six languages.</p></section><section class="panel"><div class="selectors"><select id="from" aria-label="Spoken language"><option value="hi-IN" data-code="hi">Hindi</option><option value="en-US" data-code="en">English</option><option value="te-IN" data-code="te">Telugu</option><option value="kn-IN" data-code="kn">Kannada</option><option value="ta-IN" data-code="ta">Tamil</option><option value="bn-IN" data-code="bn">Bengali</option></select><button id="swap" class="swap" type="button" title="Switch direction" aria-label="Switch translation direction">⇄</button><select id="to" aria-label="Translate into"><option value="en-US" data-code="en" selected>English</option><option value="hi-IN" data-code="hi">Hindi</option><option value="te-IN" data-code="te">Telugu</option><option value="kn-IN" data-code="kn">Kannada</option><option value="ta-IN" data-code="ta">Tamil</option><option value="bn-IN" data-code="bn">Bengali</option></select></div><div id="voiceInfo" class="voice"></div><div class="row"><div class="card"><div class="label"><span>You speak</span><span id="fromLabel" class="language">Hindi</span></div><div id="source" class="text placeholder">Your speech will appear here…</div></div><div class="card"><div class="label"><span>Translation</span><span id="toLabel" class="language">English</span></div><div id="translated" class="text placeholder">Translation will appear here…</div></div></div><div class="controls"><button id="mic" class="mic">● &nbsp; Start speaking</button><button id="play" class="clear" disabled>▶ Play translation</button><button id="clear" class="clear">Clear</button></div><div class="controls" style="padding:0 0 10px;font-size:13px;color:#58665e"><label><input id="speak" type="checkbox" checked> Read translation aloud</label></div><div id="status" class="status">Press the button and allow microphone access.</div></section><p class="note"><b>Privacy:</b> this is not private or offline. In Chrome, your voice audio is sent to Google for speech recognition, and the recognized text is sent to MyMemory (a free online translation service). Don’t speak passwords, health, money or other sensitive details. Spoken playback uses your device’s own voices; if a language has no voice installed, you’ll see the translation as text only.</p><div class="foot"><span class="badge">Prototype 04</span> · Live voice translation</div></main><script>
+// ===== Bol prototype 04 =====
 // Flow: mic hears a phrase -> phrase is translated online -> translation shown -> read aloud.
 // Turn-taking: the mic pauses while the translation is being spoken, so Bol doesn't hear itself.
 
@@ -193,6 +193,21 @@ const RECOGNITION_ERRORS = {
   'language-not-supported': () => `${name(fromSelect)} speech recognition isn’t supported in this browser.`,
 };
 
+const ONE_PHRASE_MODE = /Android/i.test(navigator.userAgent);
+
+// Some browsers send results that repeat earlier ones ("kya", "kya kar", "kya kar rahe ho").
+// Keep the growing version instead of gluing every copy together.
+function mergeResults(texts) {
+  let out = '';
+  for (const t of texts) {
+    if (!t) continue;
+    if (!out || t.startsWith(out)) out = t;          // t is a longer copy of what we have
+    else if (out.startsWith(t) || out.endsWith(t)) continue;   // t is already included
+    else out += ' ' + t;
+  }
+  return out;
+}
+
 function start() {
   if (code(fromSelect) === code(toSelect)) { setStatus('Choose two different languages to translate.'); return; }
   if (!SpeechRecognition) { setStatus('Speech recognition isn’t supported in this browser. Try Chrome on Android or desktop.'); return; }
@@ -204,7 +219,10 @@ function start() {
   state.recognition = rec;
   rec.lang = fromSelect.value;
   rec.interimResults = true;
-  rec.continuous = true;
+  // Android Chrome's continuous mode repeats earlier words in every new result.
+  // There we listen one phrase at a time and restart after each phrase instead.
+  rec.continuous = !ONE_PHRASE_MODE;
+  let phraseText = '';   // one-phrase mode: best text heard in this listening round
 
   rec.onstart = () => {
     if (state.recognition !== rec) return;
@@ -214,6 +232,11 @@ function start() {
   };
   rec.onresult = (e) => {
     if (state.recognition !== rec) return;
+    if (ONE_PHRASE_MODE) {
+      phraseText = mergeResults([...e.results].map((r) => r[0].transcript.trim()));
+      setSource((state.finalText + ' ' + phraseText).trim());
+      return;   // committed in onend, when the phrase is over
+    }
     let interim = '';
     for (let i = e.resultIndex; i < e.results.length; i++) {
       const part = e.results[i][0].transcript.trim();
@@ -235,6 +258,13 @@ function start() {
   };
   rec.onend = () => {
     if (state.recognition !== rec) return;
+    if (ONE_PHRASE_MODE && phraseText) {
+      state.finalText += (state.finalText ? ' ' : '') + phraseText;
+      state.pendingSegment += (state.pendingSegment ? ' ' : '') + phraseText;
+      phraseText = '';
+      setSource(state.finalText);
+      flushSegment();   // the phrase is complete, translate right away
+    }
     // Browsers end recognition on their own every so often; restart unless user stopped or we're speaking.
     if (state.listening && !state.speaking) { try { rec.start(); } catch {} }
   };
