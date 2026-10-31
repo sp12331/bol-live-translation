@@ -9,38 +9,48 @@ import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.os.Bundle
 import android.view.Gravity
+import android.view.View
 import android.widget.Button
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
 
 /**
- * Bol's one screen (step 1): the language pair, a big Start session / Stop button,
- * and a status line. Built in code with plain Android views, so the first build needs
- * no extra libraries.
+ * Bol's one screen: the language pair, Start session / Stop, what is being heard right now,
+ * a "Next speaker" button, and the earlier turns. Built in code with plain Android views.
  */
 class MainActivity : Activity() {
 
     private val requestCode = 7
+    private lateinit var listeningFor: TextView
+    private lateinit var heard: TextView
     private lateinit var status: TextView
     private lateinit var button: Button
-    private val onSessionChange: (Boolean) -> Unit = { running -> render(running) }
+    private lateinit var nextButton: Button
+    private lateinit var history: TextView
+    private val onChange: (Snapshot) -> Unit = { render(it) }
 
     private val green = Color.parseColor("#176B4A")
     private val red = Color.parseColor("#BC3F37")
     private val ink = Color.parseColor("#17231F")
     private val quiet = Color.parseColor("#63736B")
+    private var dp = 1f
+
+    private fun px(v: Int) = (v * dp).toInt()
+
+    private fun pill(color: Int) = GradientDrawable().apply {
+        cornerRadius = px(100).toFloat()
+        setColor(color)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
-        val dp = resources.displayMetrics.density
-        fun px(v: Int) = (v * dp).toInt()
+        dp = resources.displayMetrics.density
 
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
-            setPadding(px(24), px(56), px(24), px(24))
-            setBackgroundColor(Color.parseColor("#F5F6F2"))
+            setPadding(px(24), px(48), px(24), px(32))
         }
 
         root.addView(TextView(this).apply {
@@ -53,7 +63,7 @@ class MainActivity : Activity() {
             text = "Hindi  ↔  Telugu"
             textSize = 20f
             setTextColor(ink)
-            setPadding(0, px(24), 0, px(4))
+            setPadding(0, px(16), 0, px(2))
         })
         root.addView(TextView(this).apply {
             text = "Conversation mode: languages flip after each turn"
@@ -66,53 +76,118 @@ class MainActivity : Activity() {
             textSize = 18f
             setTextColor(Color.WHITE)
             isAllCaps = false
-            setPadding(px(32), px(16), px(32), px(16))
+            setPadding(px(32), px(14), px(32), px(14))
             setOnClickListener { onButton() }
         }
         root.addView(button, LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT
-        ).apply { topMargin = px(40) })
+        ).apply { topMargin = px(28) })
 
-        status = TextView(this).apply {
+        listeningFor = TextView(this).apply {
             textSize = 15f
-            setTextColor(quiet)
+            setTypeface(typeface, Typeface.BOLD)
+            setTextColor(green)
             gravity = Gravity.CENTER
             setPadding(0, px(20), 0, 0)
         }
+        root.addView(listeningFor)
+
+        heard = TextView(this).apply {
+            textSize = 22f
+            setTextColor(ink)
+            gravity = Gravity.CENTER
+            minHeight = px(96)
+            setPadding(px(16), px(16), px(16), px(16))
+            background = GradientDrawable().apply {
+                cornerRadius = px(16).toFloat()
+                setColor(Color.WHITE)
+                setStroke(px(1), Color.parseColor("#E4E9E3"))
+            }
+        }
+        root.addView(heard, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+        ).apply { topMargin = px(10) })
+
+        nextButton = Button(this).apply {
+            text = "Next speaker  ⇄"
+            textSize = 15f
+            setTextColor(green)
+            isAllCaps = false
+            background = pill(Color.parseColor("#E8F0E9"))
+            setPadding(px(24), px(10), px(24), px(10))
+            setOnClickListener { SessionService.nextSpeaker(this@MainActivity) }
+        }
+        root.addView(nextButton, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT
+        ).apply { topMargin = px(12) })
+
+        status = TextView(this).apply {
+            textSize = 13f
+            setTextColor(quiet)
+            gravity = Gravity.CENTER
+            setPadding(0, px(14), 0, 0)
+        }
         root.addView(status)
 
+        history = TextView(this).apply {
+            textSize = 15f
+            setTextColor(ink)
+            setPadding(0, px(24), 0, 0)
+            setLineSpacing(px(4).toFloat(), 1f)
+        }
+        root.addView(history, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+        ))
+
         root.addView(TextView(this).apply {
-            text = "Test build · step 1 of Milestone 1.\n" +
-                "This build only starts and stops the session. It does not listen, translate or speak yet."
+            text = "Test build · step 2 of Milestone 1: listening only.\n" +
+                "It shows what it hears. It does not translate or speak yet.\n" +
+                "Listening uses Google's speech service (your voice is sent to Google)."
             textSize = 12f
             setTextColor(quiet)
             gravity = Gravity.CENTER
-            setPadding(0, px(48), 0, 0)
+            setPadding(0, px(32), 0, 0)
         })
 
-        setContentView(root)
+        setContentView(ScrollView(this).apply {
+            setBackgroundColor(Color.parseColor("#F5F6F2"))
+            addView(root)
+        })
     }
 
     override fun onStart() {
         super.onStart()
-        SessionState.listen(onSessionChange)
+        SessionState.listen(onChange)
     }
 
     override fun onStop() {
-        SessionState.unlisten(onSessionChange)
+        SessionState.unlisten(onChange)
         super.onStop()
     }
 
-    private fun render(running: Boolean) {
-        button.text = if (running) "■  Stop" else "●  Start session"
-        button.background = GradientDrawable().apply {
-            cornerRadius = 100f * resources.displayMetrics.density
-            setColor(if (running) red else green)
+    private fun render(s: Snapshot) {
+        button.text = if (s.running) "■  Stop" else "●  Start session"
+        button.background = pill(if (s.running) red else green)
+
+        listeningFor.visibility = if (s.running) View.VISIBLE else View.GONE
+        listeningFor.text = "🎙  Listening for ${s.language}"
+        nextButton.visibility = if (s.running) View.VISIBLE else View.GONE
+
+        heard.text = when {
+            s.current.isNotBlank() -> s.current
+            s.running -> "Speak in ${s.language}…"
+            else -> "What Bol hears will appear here."
         }
-        status.text = if (running)
-            "Session running. You can lock the screen.\nStop from here or from the notification."
-        else
-            "Ready. Tap Start session while Bol is open."
+        heard.setTextColor(if (s.current.isNotBlank()) ink else quiet)
+
+        status.text = when {
+            s.status.isNotBlank() -> s.status
+            s.running -> ""
+            else -> "Ready. Tap Start session while Bol is open."
+        }
+
+        history.text = if (s.history.isEmpty()) "" else
+            "EARLIER\n" + s.history.joinToString("\n\n") { "${it.language}:  ${it.text}" }
     }
 
     private fun onButton() {
@@ -123,7 +198,7 @@ class MainActivity : Activity() {
         val missing = neededPermissions().filter {
             checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED
         }
-        if (missing.isEmpty()) startSession() else requestPermissions(missing.toTypedArray(), requestCode)
+        if (missing.isEmpty()) SessionService.start(this) else requestPermissions(missing.toTypedArray(), requestCode)
     }
 
     private fun neededPermissions(): List<String> {
@@ -140,20 +215,6 @@ class MainActivity : Activity() {
                 "Allow it in Settings → Apps → Bol → Permissions, then try again."
             return
         }
-        startSession()
-        if (Build.VERSION.SDK_INT >= 33 &&
-            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
-        ) {
-            status.text = "Session running, but notifications are off, so the Stop button won't show " +
-                "on the lock screen. Use the Stop button here, or allow notifications in Settings."
-        }
-    }
-
-    private fun startSession() {
         SessionService.start(this)
-        // If Android refused the session, the service reports "not running" and render() resets the button.
-        status.postDelayed({
-            if (!SessionState.running) status.text = "Android didn't allow the session to start. Try again with Bol open."
-        }, 1500)
     }
 }

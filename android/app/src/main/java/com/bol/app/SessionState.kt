@@ -3,30 +3,44 @@ package com.bol.app
 import android.os.Handler
 import android.os.Looper
 
+/** One finished turn: who spoke (language name) and what was heard. */
+data class Turn(val language: String, val text: String)
+
+/** Everything the screen needs to show about the current session. */
+data class Snapshot(
+    val running: Boolean = false,
+    val language: String = "Hindi",   // the language Bol is listening for right now
+    val status: String = "",
+    val current: String = "",         // what has been heard so far in this turn
+    val history: List<Turn> = emptyList()
+)
+
 /**
- * One shared answer to "is a Bol session running right now?".
- * The background service changes it; the screen listens so its button always matches,
- * even when the session was stopped from the notification.
+ * The single shared picture of the session. The background service updates it;
+ * the screen listens, so it always matches — even when Stop was tapped on the notification.
  */
 object SessionState {
     private val main = Handler(Looper.getMainLooper())
-    private val listeners = mutableSetOf<(Boolean) -> Unit>()
+    private val listeners = mutableSetOf<(Snapshot) -> Unit>()
 
     @Volatile
-    var running: Boolean = false
+    var snapshot = Snapshot()
         private set
 
-    fun set(value: Boolean) {
-        running = value
-        main.post { listeners.toList().forEach { it(value) } }
+    val running: Boolean get() = snapshot.running
+
+    fun update(change: (Snapshot) -> Snapshot) {
+        snapshot = change(snapshot)
+        val s = snapshot
+        main.post { listeners.toList().forEach { it(s) } }
     }
 
-    fun listen(listener: (Boolean) -> Unit) {
+    fun listen(listener: (Snapshot) -> Unit) {
         listeners += listener
-        listener(running)
+        listener(snapshot)
     }
 
-    fun unlisten(listener: (Boolean) -> Unit) {
+    fun unlisten(listener: (Snapshot) -> Unit) {
         listeners -= listener
     }
 }

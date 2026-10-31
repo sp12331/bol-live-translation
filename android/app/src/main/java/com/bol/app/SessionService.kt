@@ -9,112 +9,189 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.Build
+import android.os.Handler
 import android.os.IBinder
+import android.os.Looper
 
 /**
- * The conversation session, running as a "microphone" foreground service.
+ * The conversation session, running as a "microphone" foreground service so it keeps
+ * going with the screen locked.
  *
- * Step 1: it only proves the session can start from the app, stay alive with the screen
- * locked, and be stopped from the notification. Listening, translating and speaking are
- * added in the next steps, inside this same service.
+ * Step 2: listens and shows what it heard. A turn ends after 4 seconds of silence (or the
+ * "Next speaker" button); then the language flips, like the website's conversation mode.
+ * Translation and speech come in the next steps.
  */
 class SessionService : Service() {
 
     companion object {
         const val ACTION_START = "com.bol.app.START"
         const val ACTION_STOP = "com.bol.app.STOP"
+        const val ACTION_NEXT = "com.bol.app.NEXT"
         private const val CHANNEL_ID = "session"
         private const val NOTIFICATION_ID = 1
+        private const val TURN_PAUSE_MS = 4000L
+
+        /** The two languages of the conversation: (speech tag, display name). */
+        val LANGUAGES = listOf("hi-IN" to "Hindi", "te-IN" to "Telugu")
 
         fun start(context: Context) {
-            val intent = Intent(context, SessionService::class.java).setAction(ACTION_START)
-            context.startForegroundService(intent)
+            context.startForegroundService(Intent(context, SessionService::class.java).setAction(ACTION_START))
         }
 
-        fun stop(context: Context) {
-            context.startService(Intent(context, SessionService::class.java).setAction(ACTION_STOP))
+        fun stop(context: Context) = send(context, ACTION_STOP)
+        fun nextSpeaker(context: Context) = send(context, ACTION_NEXT)
+
+        private fun send(context: Context, action: String) {
+            if (!SessionState.running) return
+            context.startService(Intent(context, SessionService::class.java).setAction(action))
         }
     }
+
+    private val main = Handler(Looper.getMainLooper())
+    private var listener: Listener? = null
+    private var speakerIndex = 0              // which of LANGUAGES is speaking now
+    private var turnText = ""                  // phrases heard so far this turn
+    private val endTurn = Runnable { finishTurn() }
 
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        if (intent?.action == ACTION_STOP) {
-            stopSession()
-            return START_NOT_STICKY
+        when (intent?.action) {
+            ACTION_STOP -> { stopSession(); return START_NOT_STICKY }
+            ACTION_NEXT -> { finishTurn(); return START_NOT_STICKY }
         }
-
         createChannel()
-        val notification = buildNotification()
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE)
+                startForeground(NOTIFICATION_ID, buildNotification(), ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE)
             } else {
-                startForeground(NOTIFICATION_ID, notification)
+                startForeground(NOTIFICATION_ID, buildNotification())
             }
         } catch (e: Exception) {
             // Android refuses a microphone session if mic permission is missing or the app
-            // isn't on screen. Don't crash: report "not running" so the screen can explain.
-            SessionState.set(false)
+            // isn't on screen. Don't crash: report it so the screen can explain.
+            SessionState.update { it.copy(running = false, status = "Android didn't allow the session to start. Try again with Bol open.") }
             stopSelf()
             return START_NOT_STICKY
         }
+        if (listener != null) return START_NOT_STICKY   // already running; startForeground above kept Android happy
 
-        SessionState.set(true)
+        speakerIndex = 0
+        turnText = ""
+        SessionState.update { Snapshot(running = true, language = currentName(), status = listeningStatus()) }
+
+        val l = Listener(this,
+            onPartial = { partial -> showHeard(partial) },
+            onPhrase = { phrase -> addPhrase(phrase) },
+            onProblem = { message, fatal ->
+                SessionState.update { it.copy(status = message) }
+                if (fatal) stopSession()
+            }
+        )
+        if (!l.available()) {
+            SessionState.update { it.copy(status = "This phone has no speech recognition service. Install or update the Google app.") }
+        }
+        listener = l
+        l.start(currentTag())
         // Not sticky: if Android kills the session, it should not silently restart listening.
         return START_NOT_STICKY
     }
 
-    private fun stopSession() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-            stopForeground(STOP_FOREGROUND_REMOVE)
-        } else {
-            @Suppress("DEPRECATION")
-            stopForeground(true)
+    // ---------- turns ----------
+
+    private fun currentTag() = LANGUAGES[speakerIndex].first
+    private fun currentName() = LANGUAGES[speakerIndex].second
+    private fun listeningStatus() = "Listening for ${currentName()}… a 4-second pause ends the turn."
+
+    /** Words still being spoken: show them, and the 4-second pause starts over. */
+    private fun showHeard(partial: String) {
+        main.removeCallbacks(endTurn)
+        // If this turn already has words, the pause clock restarts from now.
+        if (turnText.isNotBlank()) main.postDelayed(endTurn, TURN_PAUSE_MS)
+        SessionState.update { it.copy(current = join(turnText, partial)) }
+    }
+
+    /** A phrase is complete: add it to this turn and wait for the pause. */
+    private fun addPhrase(phrase: String) {
+        turnText = join(turnText, phrase)
+        SessionState.update { it.copy(current = turnText, status = "Heard you. Turn ends after a 4-second pause (keep talking to add more).") }
+        main.removeCallbacks(endTurn)
+        main.postDelayed(endTurn, TURN_PAUSE_MS)
+    }
+
+    /** End the turn: save it to history and flip to the other language. */
+    private fun finishTurn() {
+        main.removeCallbacks(endTurn)
+        val finished = turnText
+        val who = currentName()
+        turnText = ""
+        speakerIndex = 1 - speakerIndex
+        SessionState.update {
+            it.copy(
+                language = currentName(),
+                current = "",
+                status = listeningStatus(),
+                history = if (finished.isBlank()) it.history else (listOf(Turn(who, finished)) + it.history).take(20)
+            )
         }
-        SessionState.set(false)
+        listener?.switchTo(currentTag())
+        refreshNotification()
+    }
+
+    private fun join(a: String, b: String) = listOf(a, b).filter { it.isNotBlank() }.joinToString(" ")
+
+    // ---------- stopping ----------
+
+    private fun stopSession() {
+        main.removeCallbacks(endTurn)
+        listener?.stop()
+        listener = null
+        stopForeground(STOP_FOREGROUND_REMOVE)
+        SessionState.update { it.copy(running = false, current = "", status = "Session stopped.") }
         stopSelf()
     }
 
     override fun onDestroy() {
-        SessionState.set(false)
+        main.removeCallbacks(endTurn)
+        listener?.stop()
+        listener = null
+        if (SessionState.running) SessionState.update { it.copy(running = false, current = "") }
         super.onDestroy()
     }
+
+    // ---------- notification ----------
 
     private fun createChannel() {
         val channel = NotificationChannel(
             CHANNEL_ID,
             "Conversation session",
             NotificationManager.IMPORTANCE_LOW   // visible and persistent, but silent
-        ).apply { description = "Shown while Bol is listening, with a Stop button." }
+        ).apply { description = "Shown while Bol is listening, with Stop and Next speaker buttons." }
         getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
     }
 
-    private fun buildNotification(): Notification {
-        val immutable = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+    private fun refreshNotification() {
+        getSystemService(NotificationManager::class.java).notify(NOTIFICATION_ID, buildNotification())
+    }
 
+    private fun buildNotification(): Notification {
+        val flags = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         val openApp = PendingIntent.getActivity(
-            this, 0,
-            Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
-            immutable
+            this, 0, Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP), flags
         )
-        val stop = PendingIntent.getService(
-            this, 1,
-            Intent(this, SessionService::class.java).setAction(ACTION_STOP),
-            immutable
-        )
-        val stopAction = Notification.Action.Builder(
-            null, "Stop", stop
-        ).build()
+        val stop = PendingIntent.getService(this, 1, Intent(this, SessionService::class.java).setAction(ACTION_STOP), flags)
+        val next = PendingIntent.getService(this, 2, Intent(this, SessionService::class.java).setAction(ACTION_NEXT), flags)
 
         return Notification.Builder(this, CHANNEL_ID)
             .setSmallIcon(android.R.drawable.ic_btn_speak_now)
-            .setContentTitle("Bol is listening")
-            .setContentText("Hindi ↔ Telugu · tap Stop to end the session")
+            .setContentTitle("Bol is listening · ${currentName()}")
+            .setContentText("Hindi ↔ Telugu · Stop ends the session")
             .setContentIntent(openApp)
             .setOngoing(true)
-            .setVisibility(Notification.VISIBILITY_PUBLIC)   // Stop visible on the lock screen
-            .addAction(stopAction)
+            .setOnlyAlertOnce(true)
+            .setVisibility(Notification.VISIBILITY_PUBLIC)   // buttons visible on the lock screen
+            .addAction(Notification.Action.Builder(null, "Stop", stop).build())
+            .addAction(Notification.Action.Builder(null, "Next speaker", next).build())
             .build()
     }
 }
