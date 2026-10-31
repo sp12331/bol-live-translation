@@ -1,0 +1,55 @@
+# Bol Project Memory
+
+Read this file before making project decisions or changing code. It records the latest agreed direction and current state. Add dated entries when the founder shares a new decision, requirement, test result, or important change. Keep older decisions in the log unless they have been explicitly superseded; mark superseded items clearly.
+
+## Current direction
+
+- Product name: **Bol** (working name).
+- Goal: help people communicate across language barriers through spoken, visible translations.
+- Initial problem context: a Hindi speaker in Bengaluru feels anxious speaking with people who prefer another language.
+- First experiment: a website where a person speaks a phrase, sees speech recognition text and its translation, and hears the translation in a standard device voice.
+- Initial test pair: Hindi → English.
+- Language options being explored: English, Hindi, Telugu, Kannada, Tamil, Bengali.
+- Conversation model for early versions: turn-by-turn phrases, not simultaneous overlapping conversation.
+- Longer-term path: improve web experience → mobile app → verified on-device offline processing → optional hardware only if users show a need.
+- The founder is new to coding and prefers simple, beginner-friendly explanations.
+- The founder plans to use Claude for coding reinforcement and Codex for review and product improvement ideas. Claude and Codex do not communicate directly; the founder carries results between them.
+
+## Current project status
+
+- Private GitHub repo: https://github.com/sp12331/bol-live-translation
+- Website prototype: `outputs/index.html`
+- Project brief for Claude: `outputs/CLAUDE_PROJECT_BRIEF.md`
+- Local README: `README.md`
+- Current demo uses browser speech recognition, MyMemory online translation, and browser/device speech synthesis.
+- Collaborator invite to `arpanghosh057-cloud` was sent and was awaiting acceptance at last check.
+- The demo is not deployed as a public website.
+
+## Important limitations and known problems
+
+- The prototype is online-dependent; it is not private or offline. Translation text is sent to a third-party service. Speech recognition behavior can also depend on the browser/device.
+- Recognition, translation quality, and speech voice availability vary by language and device. Do not claim support is reliable without testing.
+- Some translations were inaccurate and one result included unrelated writing systems. The page has a basic unexpected-script check, but that cannot verify meaning.
+- Spoken translation playback was inconsistent in manual use. A queue and a **Play translation** button were added, plus a missing-Hindi-voice message. Playback still needs device/browser testing.
+- Very short recognition fragments can translate poorly because they lack context.
+- The prototype is an experiment, not a dependable interpreter for important conversations.
+
+## Working agreement for future changes
+
+- When the founder tells Codex about a new project decision, requirement, tested behavior, bug, or meaningful code change, update this file in the GitHub repo and keep a local mirror where available.
+- Claude should read this file before changing code, then read the relevant source files.
+- Record dates for new log entries. Separate confirmed test results from assumptions and ideas.
+- Never store secrets, credentials, or sensitive conversation examples here.
+- Be explicit about online processing, privacy, and limitations. Never place provider keys in browser code.
+- Keep the first milestone focused: speak a phrase → see recognized text → see translation → hear the translation.
+- Do not start hardware work until the software experience has evidence of user value.
+
+## Change log
+
+### 2026-10-31
+- Agreed to use a website first and start with Hindi-to-English for testing.
+- Agreed to begin with an online prototype and gradually work toward offline processing.
+- Expanded language exploration to English, Hindi, Telugu, Kannada, Tamil, and Bengali.
+- Added phrase-level voice playback, a replay control, and basic handling for missing speech voices and obviously unrelated scripts. These changes have not been fully tested across browsers/devices.
+- Created the private GitHub repository and sent a collaborator invitation to `arpanghosh057-cloud`.
+- Created this shared memory file so Claude can read the current direction and context.
