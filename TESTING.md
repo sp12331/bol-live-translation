@@ -69,6 +69,7 @@ Write down for each: ✅ pass / ❌ fail + what happened. Screenshots help a lot
 | T6 | Stop button | Speak, then press Stop before 4s pass. | Translates immediately; mic turns off. |
 | T7 | Clear and ⇄ | Press Clear; then press ⇄. | Clear wipes both boxes. ⇄ swaps the two languages. |
 | T8 | Noise | Repeat T1 near traffic, a TV, or other people talking. | Note what breaks. |
+| T9 | Typed conversation | Conversation mode ON, Hindi → Bengali. Type a sentence in the ✏️ box and press Translate. Then type a Bengali reply. | Translation appears at once and is spoken. Languages flip after each typed turn. Each finished turn appears under **Earlier** with the right labels (Hindi → Bengali, then Bengali → Hindi). |
 
 **Using ChatGPT as the other person:** open ChatGPT **Voice mode** on a second device (or laptop). Say e.g. *"speak in Bengali: asking an auto driver the fare to Indiranagar"*. Hold the Bol phone near the speaker.
 
@@ -76,7 +77,9 @@ Write down for each: ✅ pass / ❌ fail + what happened. Screenshots help a lot
 
 ## Step 3 — Translation quality set
 
-Say each sentence (Hindi → English, then Hindi → Bengali). Copy what Bol shows and paste into ChatGPT like this:
+Say each sentence (Hindi → English, then Hindi → Bengali). Copy what Bol shows and paste into ChatGPT like this.
+
+**Tip:** you can also **type** a sentence in the ✏️ box instead of speaking. That tests translation, voice and conversation mode without speech recognition — useful for exact, repeatable checks. (For typed tests, HEARD = what you typed.)
 
 ```
 SAID: भैया, इंदिरानगर चलोगे? कितना लोगे?
@@ -105,7 +108,7 @@ Then ask ChatGPT to do the reverse: *"speak in Bengali / Kannada: <same situatio
 
 ---
 
-## Known issues (as of Prototype 06)
+## Known issues (as of Prototype 08)
 
 - Translation uses Google Translate's **free, unofficial** web endpoint. It can be rate-limited or stop working; the MyMemory backup is much worse.
 - **No real auto language detection.** Conversation mode assumes the two people take turns.
@@ -113,4 +116,4 @@ Then ask ChatGPT to do the reverse: *"speak in Bengali / Kannada: <same situatio
 - Spoken playback depends on the device's installed voices. Laptops often have no Telugu/Kannada/Tamil/Bengali voice (text still shows).
 - **iPhone / Safari not tested.**
 - **Not private or offline:** voice audio goes to Google for recognition; text goes to Google Translate.
-- Only the latest turn is shown — no conversation history yet.
+- Conversation history ("Earlier") lasts only until the page is reloaded or Clear is pressed.
