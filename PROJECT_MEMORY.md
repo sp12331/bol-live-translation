@@ -15,6 +15,12 @@ Read this file before making project decisions or changing code. It records the 
 - The founder is new to coding and prefers simple, beginner-friendly explanations.
 - The founder plans to use Claude for coding reinforcement and Codex for review and product improvement ideas. Claude and Codex do not communicate directly; the founder carries results between them.
 
+## Android app direction (agreed 2026-10-31)
+
+- Next product phase: a native Android app MVP. Plan: https://claude.ai/artifact/MzeKdYAtu4bgpSegaaEnbv (private Claude doc).
+- Android app lives in a new `android/` folder of this repo, written in Kotlin. The website in `outputs/` stays live and unchanged as the demo and testing tool.
+- Target conversation: only one person needs Bol installed; the phone's built-in mic hears both people; the user's language (Hindi) plays in Bluetooth earbuds; the other person's language (Telugu) plays from the phone loudspeaker; conversation mode flips after each turn; the session is started from the app screen, keeps running with the screen locked as a microphone foreground service, and is stopped from the app or the notification.
+
 ## Current project status
 
 - Private GitHub repo: https://github.com/sp12331/bol-live-translation
@@ -74,3 +80,10 @@ Read this file before making project decisions or changing code. It records the 
 - Claude (Prototype 07): fixed the conversation-mode stale-turn bug reported above. When languages flip, the finished turn now moves into an "Earlier" list labelled with its own languages, and both boxes clear for the next speaker. Play always replays the last translation in that translation's language. Clear also wipes the list. Verified only in simulated tests (41 passing); still needs a real phone test.
 - Claude (Prototype 06, for the record): translation now uses Google Translate's free unofficial web endpoint (no key) with MyMemory as backup; a turn ends after 4 seconds of silence; "Conversation mode" (on by default) flips languages after each spoken turn. Added TESTING.md (ChatGPT-assisted test kit) and Idea/Bug issue templates.
 - Claude (Prototype 08): added a type-to-translate box (requested after the QA note that Bol had no text input). A typed sentence is one complete turn: translated immediately (no 4s pause), spoken, and in conversation mode the languages flip and the turn moves to "Earlier" — even with the mic off. This lets testers verify translation, playback and the issue #1 auto-flip with exact, repeatable phrases. Simulated tests: 51 passing; needs a real-device check.
+- DECISION (founder agreed, 2026-10-31): build a native Android app in `android/` in this repo; the website stays unchanged.
+- DECISION: Android Milestone 1 uses Android SpeechRecognizer (listening), Google ML Kit on-device translation (translating) and Android TextToSpeech (speaking). The website's unofficial Google Translate web endpoint will not be used in the app. Founder accepts that ML Kit translation may be rougher than the website's; Milestone 2 compares it with a cloud translator.
+- DECISION: audio design for Milestone 1: phone's built-in mic for both people; Hindi translation to Bluetooth earbuds; Telugu translation to the phone loudspeaker; both to the loudspeaker when no earbuds. Whether a phone allows loudspeaker output while earbuds are connected is the main open risk, tested in check A3.
+- DECISION: test builds are installed by downloading an APK built by GitHub Actions (no Play Store yet).
+- DECISION: Milestone 1 acceptance checks are A1–A10 in the plan doc (install/models, notification, Telugu to speaker, Hindi to earbuds, five turns, screen locked, Stop from lock screen, earbuds disconnected, airplane mode, 15-minute locked session).
+- Open: test phone brand, model and Android version — founder to provide.
+- Claude (Android step 1, in progress): empty Android app with the session screen and a microphone foreground-service notification with Stop, plus the GitHub APK build. No listening, translation or speech yet.
