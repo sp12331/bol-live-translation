@@ -12,31 +12,37 @@ Plan and decisions: see `PROJECT_MEMORY.md` → "Android app direction".
 
 Every change pushed to `android/` builds a new APK automatically (GitHub → **Actions** → "Android APK").
 
-## Current build: step 1 of Milestone 1
+## Current build: step 2 of Milestone 1 — listening
 
-What it does: one screen (Hindi ↔ Telugu), **Start session** / **Stop**. Starting shows a
-"Bol is listening" notification with a **Stop** button that also works from the lock screen.
+What it does: **Start session** listens for Hindi and shows the words on screen as you speak.
+A 4-second pause (or **Next speaker**) ends the turn, saves it under **Earlier**, and Bol
+starts listening for Telugu — then back to Hindi. Works with the screen locked.
+Notification has **Stop** and **Next speaker**.
 
-What it does **not** do yet: listen, translate or speak.
+What it does **not** do yet: translate or speak (steps 3 and 4).
 
-### Step 1 checks
+Step 1 (session start/stop, lock screen, Stop from notification) passed on the founder's phone on 2026-10-31.
+
+### Step 2 checks
 
 | # | Do this | Pass if |
 |---|---------|---------|
-| S1 | Install and open Bol | Screen shows "bol.", Hindi ↔ Telugu and a green **Start session** button |
-| S2 | Tap Start session, allow microphone and notifications | Button turns red (**Stop**); notification "Bol is listening" appears; green mic dot may show |
-| S3 | Lock the screen for 2 minutes, wake it | Notification still there with **Stop** on the lock screen |
-| S4 | Tap **Stop** on the notification | Notification disappears; reopen Bol: button is green again |
-| S5 | Start, then tap **Stop** in the app | Same as S4 |
-| S6 | Deny the microphone permission | Bol explains why it needs the mic; no crash |
+| L1 | Start session, say a Hindi sentence | Hindi words appear on screen while you speak |
+| L2 | Stay silent 4 seconds | The sentence moves under **Earlier** as "Hindi: …"; screen says "Listening for Telugu" |
+| L3 | Someone says a Telugu sentence (or ChatGPT voice), then 4 s silence | Telugu text appears, then moves to Earlier; back to Hindi |
+| L4 | Say 2 sentences with a short pause between | Both end up in the same turn |
+| L5 | Tap **Next speaker** mid-turn | Turn ends at once and the language flips |
+| L6 | Lock the screen, speak 2 turns, unlock | Both turns are in Earlier |
+| L7 | Turn on airplane mode while running | Message that listening needs internet; Stop still works |
 
-Note the phone model and Android version with the results in `PROJECT_MEMORY.md`.
+Note anything odd: beeps each time it restarts, words cut off, long delays, wrong language.
 
 ## Code map
 
 | File | What it does |
 |------|--------------|
 | `app/src/main/java/com/bol/app/MainActivity.kt` | The screen and permission requests |
-| `app/src/main/java/com/bol/app/SessionService.kt` | The session: microphone foreground service + notification with Stop |
+| `app/src/main/java/com/bol/app/SessionService.kt` | The session: microphone foreground service, turns and language flipping, notification |
+| `app/src/main/java/com/bol/app/Listener.kt` | Android speech recognizer, one phrase at a time, restarts itself |
 | `app/src/main/java/com/bol/app/SessionState.kt` | Keeps the screen's button in sync with the session |
 | `app/src/main/AndroidManifest.xml` | Permissions and the service declaration |
