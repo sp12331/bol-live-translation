@@ -23,14 +23,17 @@ Read this file before making project decisions or changing code. It records the 
 - Local README: `README.md`
 - Current demo uses browser speech recognition, MyMemory online translation, and browser/device speech synthesis.
 - Collaborator invite to `arpanghosh057-cloud` was sent and was awaiting acceptance at last check.
-- The demo is not deployed as a public website.
+- Current hosted test link: https://bol-live-translation-outputs.vercel.app
+- Current hosted version observed: Prototype 06.
+- Current hosted demo uses browser speech recognition, Google Translate's free endpoint with MyMemory backup, and browser/device speech synthesis.
+- The demo is deployed at the test link above.
 
 ## Important limitations and known problems
 
 - The prototype is online-dependent; it is not private or offline. Translation text is sent to a third-party service. Speech recognition behavior can also depend on the browser/device.
 - Recognition, translation quality, and speech voice availability vary by language and device. Do not claim support is reliable without testing.
 - Some translations were inaccurate and one result included unrelated writing systems. The page has a basic unexpected-script check, but that cannot verify meaning.
-- Spoken translation playback was inconsistent in manual use. A queue and a **Play translation** button were added, plus a missing-Hindi-voice message. Playback still needs device/browser testing.
+- Spoken translation playback and conversation-mode behavior still need device/browser testing.
 - Very short recognition fragments can translate poorly because they lack context.
 - The prototype is an experiment, not a dependable interpreter for important conversations.
 
@@ -53,3 +56,6 @@ Read this file before making project decisions or changing code. It records the 
 - Added phrase-level voice playback, a replay control, and basic handling for missing speech voices and obviously unrelated scripts. These changes have not been fully tested across browsers/devices.
 - Created the private GitHub repository and sent a collaborator invitation to `arpanghosh057-cloud`.
 - Created this shared memory file so Claude can read the current direction and context.
+- Founder supplied a Prototype 06 QA checklist covering one-turn translation, longer turns, conversation mode, repeated turns, language coverage, stop, clear/swap, noise, and translation quality. Full phone testing is still outstanding.
+- Codex browser check on desktop Chrome: hosted Prototype 06 loaded; English and Hindi device voices were reported available; mic listening state activated; Clear erased the displayed text; swapping languages changed the selectors. This did not verify recognition against a controlled spoken test phrase or judge translation quality.
+- Observed a likely conversation-mode UI bug: after the translation direction flipped, the prior turn's text remained visible under the newly selected target-language label. Pressing replay reported speaking in English while the interface showed Hindi as the target. This is consistent with stale prior-turn content/target after auto-swap, but needs reproduction with a controlled phrase before considering the recognition/translation result itself validated.
