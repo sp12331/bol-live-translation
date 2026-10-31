@@ -24,7 +24,7 @@ Read this file before making project decisions or changing code. It records the 
 - Current demo uses browser speech recognition, MyMemory online translation, and browser/device speech synthesis.
 - Collaborator invite to `arpanghosh057-cloud` was sent and was awaiting acceptance at last check.
 - Current hosted test link: https://bol-live-translation-outputs.vercel.app
-- Current hosted version observed: Prototype 06.
+- Current hosted version: Prototype 07 (conversation-mode history fix).
 - Current hosted demo uses browser speech recognition, Google Translate's free endpoint with MyMemory backup, and browser/device speech synthesis.
 - The demo is deployed at the test link above.
 
@@ -61,3 +61,5 @@ Read this file before making project decisions or changing code. It records the 
 - Follow-up desktop Chrome checks: Hindi → Bengali showed Bengali speech voice “Piya” and entered listening; Bengali → Hindi showed Hindi speech voice “Lekha” and entered listening. During the Bengali → Hindi check, the page recognized an uncontrolled Bengali phrase and displayed a Hindi translation; Chrome showed audio playing. This was not a controlled phrase test, so recognition and translation quality remain unverified for both directions.
 - Filed a GitHub bug for the observed conversation-mode stale-result problem: https://github.com/sp12331/bol-live-translation/issues/1.
 - Observed a likely conversation-mode UI bug: after the translation direction flipped, the prior turn's text remained visible under the newly selected target-language label. Pressing replay reported speaking in English while the interface showed Hindi as the target. This is consistent with stale prior-turn content/target after auto-swap, but needs reproduction with a controlled phrase before considering the recognition/translation result itself validated.
+- Claude (Prototype 07): fixed the conversation-mode stale-turn bug reported above. When languages flip, the finished turn now moves into an "Earlier" list labelled with its own languages, and both boxes clear for the next speaker. Play always replays the last translation in that translation's language. Clear also wipes the list. Verified only in simulated tests (41 passing); still needs a real phone test.
+- Claude (Prototype 06, for the record): translation now uses Google Translate's free unofficial web endpoint (no key) with MyMemory as backup; a turn ends after 4 seconds of silence; "Conversation mode" (on by default) flips languages after each spoken turn. Added TESTING.md (ChatGPT-assisted test kit) and Idea/Bug issue templates.
