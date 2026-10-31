@@ -11,8 +11,19 @@ android {
         applicationId = "com.bol.app"
         minSdk = 26          // Android 8.0
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1-step1"
+        versionCode = 2
+        versionName = "0.2-step2-listening"
+    }
+
+    // Shared TEST-ONLY signing key, so each new test APK installs as an update over the last one.
+    // Never use this key for a Play Store release.
+    signingConfigs {
+        getByName("debug") {
+            storeFile = rootProject.file("debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
     }
 
     buildTypes {
