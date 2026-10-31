@@ -9,6 +9,13 @@
     <!-- Show the "Bol is listening" notification with its Stop button (Android 13+) -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
+    <!-- Android 11+: let Bol find the phone's speech recognition service (Google's) -->
+    <queries>
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
+    </queries>
+
     <application
         android:label="Bol"
         android:icon="@android:drawable/sym_action_chat"
