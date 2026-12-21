@@ -1,129 +1,81 @@
-# Bol — live voice translation for Indian languages
+# Bol — low-latency voice translation for live conversations
 
-**Bol** is an open-source prototype for helping two people understand one another in a live conversation. Speak in one language, see the translation, and hear it read aloud in the browser demo. The project explores a practical question: can translation feel like a natural back-and-forth conversation instead of repeated copy, translate, and play steps?
+**Bol** is an open-source web prototype for two people speaking different Indian languages. Speak a turn, see the recognized words and translation, and let the browser read the translation aloud. The current web demo opens with **Bengali → Hindi** and can switch direction for a reply.
 
 <p align="center">
-  <a href="https://bol-live-translation-outputs.vercel.app/">▶ Try the live browser demo</a>
+  <a href="https://bol-live-translation-outputs.vercel.app/">▶ Try Bol in Chrome</a>
   ·
-  <a href="https://github.com/sp12331/bol-live-translation/releases">Get the Android test build</a>
+  <a href="https://github.com/sp12331/bol-live-translation">View source on GitHub</a>
 </p>
 
-> **Project status:** experimental prototype. The browser demo offers six selectable languages. The Android app is an early Hindi ↔ Telugu prototype: it listens and translates to on-screen text, but does not speak the translation yet.
+> **Current focus:** the browser experience. Android work is deferred while the web turn-taking and language experience are improved. This is an experimental prototype, not a production interpreter. Recognition quality, voice availability, service response, and latency vary by device, language, accent, and network.
 
-## What Bol is exploring
+## Try the web app
 
-- **Conversation-first interaction:** capture a spoken turn, show the original and translated text together, then optionally read the translation aloud.
-- **Two-way turn taking:** conversation mode switches language direction after each turn, so the other person can reply without manually reconfiguring both sides.
-- **Fast feedback:** avoid translating every partial word as a separate request. The browser waits for a short pause to mark the end of a turn, then translates it. Typed phrases can be translated immediately.
-- **An on-device translation path:** the Android prototype uses Google ML Kit for Hindi ↔ Telugu translation after its language models are downloaded.
+1. Open the [live demo](https://bol-live-translation-outputs.vercel.app/) in an up-to-date Chrome browser and allow microphone access.
+2. The default pair is Bengali → Hindi. Choose another source and target language from the selectors if needed.
+3. Press **Start speaking** and speak a natural phrase. Bol waits about **0.9 seconds of silence** before sending the recognized turn for translation. Keep speaking to add words before the pause.
+4. With **Read translation aloud** enabled, Bol speaks the result using a voice installed on your device. **Conversation mode** is on by default: after the spoken translation finishes, Bol flips the languages so the other person can reply.
+5. You can type a complete sentence and press Enter or **Translate** to try a pair without the microphone. Typed phrases skip the silence wait.
 
-These are product and engineering goals, not claims of measured latency or production-grade translation quality.
+For a conversation partner to hear the translated speech, route playback through the phone speaker or a speaker both people can hear. Ordinary earbuds send audio privately to their wearer, so the other person will not hear that output. Use **Stop** to commit the current spoken turn immediately. Use **Clear** to reset the conversation.
 
-## Try the browser demo
-
-1. Open the [Bol live demo](https://bol-live-translation-outputs.vercel.app/) in a recent version of Chrome.
-2. Allow microphone access when prompted.
-3. Choose the spoken language and the language to translate into.
-4. Select **Start speaking** and talk normally. A pause of about **4 seconds** ends the current turn and triggers translation.
-5. Turn on **Conversation mode** to switch language direction after each turn. Use **Read translation aloud** or **Play translation** for speech output.
-6. To test a phrase without a microphone, type it in the input box and select **Translate** (or press Enter). Typed input is handled immediately.
-
-The browser app is a static HTML page in [outputs/index.html](outputs/index.html); there is no Bol server to install. Speech recognition support and installed voices vary by browser, operating system, and language.
-
-## How a turn moves through Bol
-
-The browser and Android prototypes share the conversation idea, but use different speech and translation paths:
+## Web workflow
 
 ```mermaid
-flowchart TD
-  subgraph Web[Browser prototype]
-    W1[Microphone or typed phrase] --> W2[Browser speech recognition]
-    W2 --> W3[Recognized turn]
-    W3 --> W4[Online translation service]
-    W4 --> W5[Original and translation on screen]
-    W5 --> W6[Optional device text to speech]
-  end
-  subgraph Android[Android prototype]
-    A1[Microphone] --> A2[Android speech recognizer]
-    A2 --> A3[Recognized Hindi or Telugu turn]
-    A3 --> A4[On-device ML Kit translation]
-    A4 --> A5[Translation on screen and turn history]
-  end
+flowchart LR
+  A[Speak Bengali or selected language] --> B[Chrome speech recognition]
+  B --> C[Recognized words shown on screen]
+  C --> D{About 0.9 s silence?}
+  D -->|No, keep talking| B
+  D -->|Yes, turn ends| E[Online translation request]
+  E --> F[Translation shown beside original]
+  F --> G[Optional device text-to-speech]
+  G --> H[Conversation mode flips languages]
+  H --> I[Other person replies]
 ```
 
-## How Bol differs from Google Translate
+Bol pauses microphone capture while speaking the translated audio, then resumes listening. This avoids feeding its own voice back into recognition, but makes the current experience **turn-based** rather than simultaneous full-duplex interpreting. You can disable conversation mode and switch directions manually.
 
-Bol is an experiment in the **live conversation workflow**: hands-free turn capture, side-by-side original and translated text, automatic language-direction switching, and optional spoken playback. The Android prototype also explores on-device translation after model download.
+## What makes the workflow different
 
-The browser demo does **not** replace or avoid Google Translate: it currently uses browser speech recognition (Chrome sends audio to Google) and an online Google Translate web service, with MyMemory as a backup. Android translation uses Google ML Kit on the device. The distinction is the interaction and the Android translation path, not a new translation engine.
+Bol focuses on a hands-free conversation loop: show source and translation together, speak the result, then switch directions for the next speaker. That interaction is the project’s current experiment; it is not a new translation model and it does not outperform Google Translate by a measured benchmark. The web prototype currently relies on Chrome’s speech recognition and Google’s online translation web service, with MyMemory as a fallback. Translation quality and service availability are outside Bol’s control.
 
-## Latency: the goal and current behavior
+## Latency and offline use
 
-The goal is to minimize the time between a person finishing a turn and the other person seeing or hearing its translation. The current browser prototype waits for roughly four seconds of silence to decide that a turn is complete, then sends the recognized text to an online translation service. Typed phrases skip the silence wait. Actual response time depends on speech recognition, network conditions, service availability, language pair, and device.
+The web app uses a **900 ms silence timer** to decide when to submit a turn. This is a configurable end-of-turn pause (`window.BOL_TURN_PAUSE_MS` before the page script loads), not an end-to-end latency guarantee. The full wait also includes Chrome finalizing recognition, network and translation service response, and text-to-speech startup/playback. Typed input bypasses the silence timer. Real-time responsiveness needs to be measured across devices, networks, language pairs, and speaking styles; there is no published benchmark yet.
 
-There is no published latency benchmark yet. The four-second pause is an end-of-turn setting, not a measured translation time or a guarantee. The Android prototype also uses a pause to end turns; its on-device translation step avoids a translation network request after the models are ready.
+**The current web app does not work fully offline.** Chrome speech recognition may send audio to Google, and recognized text is sent to the online translation service; MyMemory is a backup. Text-to-speech uses voices installed on the device and may work locally, but it does not make recognition or translation offline. Do not use the demo for sensitive or high-stakes conversations.
 
-## Can Bol work offline?
+## Supported choices and current limits
 
-| Prototype | Offline behavior |
-| --- | --- |
-| Browser demo | **No.** Speech recognition and translation use online services. |
-| Android translation | **Yes, after setup.** The first session needs internet to download the Hindi and Telugu ML Kit models. Translation can then run without a connection. |
-| Android speech recognition | **No in the current build.** Listening uses Android SpeechRecognizer and current testing found that it needs internet. |
+The selectors offer Bengali, Hindi, English, Telugu, Kannada, and Tamil. These UI options do not guarantee that Chrome supports recognition for every locale or that the device has a matching speech voice. Bol checks for an installed target-language voice and reports when playback will be text-only. Speech recognition runs in Chrome; other browsers may not provide the required Web Speech API.
 
-To check Android translation offline, install the test APK, start a session once while online so the models can download, then enable airplane mode. Translation should still work, while listening is expected to report that it needs internet. This is an offline **translation** path, not a fully offline voice interpreter.
+The translation endpoint used here is an unofficial Google Translate web endpoint. It can be rate-limited or changed without notice. MyMemory is a fallback, not a service-level guarantee. Short fragments, names, accents, and noisy rooms can reduce accuracy. Review the on-screen translation before relying on it.
 
-## Languages and prototype status
+## Roadmap
 
-| Capability | Browser demo | Android app |
-| --- | --- | --- |
-| Languages | Hindi, English, Telugu, Kannada, Tamil, Bengali | Hindi ↔ Telugu |
-| Speech input | Browser speech recognition; support varies by browser and language | Android SpeechRecognizer; internet required in the current build |
-| Translation | Online service; quality and availability vary | Google ML Kit on-device after model download |
-| Spoken translation | Device text-to-speech when a suitable voice is available | Not implemented yet |
-| Turn taking | About four seconds of silence ends a turn; optional automatic direction switch | About four seconds of silence ends a turn; Hindi/Telugu direction switches |
+1. **Make web turns dependable:** test Bengali ↔ Hindi with varied accents and devices; fix recognition restarts, turn boundaries, translation errors, and voice selection based on reproducible reports.
+2. **Measure responsiveness:** record recognition-finalization, translation, and speech-start timing separately, then tune the silence pause without cutting off natural speech.
+3. **Improve streaming:** explore showing partial recognized text and safely translating completed clauses so users can get earlier feedback without fragmenting meaning.
+4. **Explore offline models:** evaluate compact speech recognition and translation models that can run locally, including quantization and language-pair quality, device memory, battery use, and latency. Offline Bengali speech-to-speech is a future research goal, not a current capability.
+5. **Explore a mobile companion:** after the web flow is stable, investigate a phone app that can connect to a lightweight local translation engine and route speech to shared audio or compatible earbuds. Earbud-sized compute and battery constraints need research; no earbud integration is implemented yet.
+6. **Revisit Android:** resume the separate Android prototype after the web priorities above.
 
-Language options in the UI do not guarantee equal speech-recognition or translation quality for every language pair. Testing across browsers, devices, accents, and real conversations is ongoing.
-
-## Get the Android test build
-
-1. Open [Releases](https://github.com/sp12331/bol-live-translation/releases) on your Android phone.
-2. Open the newest **Bol Android test build** and download its APK asset.
-3. Allow your browser to install this test app when Android prompts, then install it.
-4. Connect to Wi-Fi or mobile data for the first session so the Hindi and Telugu translation models can download.
-
-The APK is a debug test build, not a Play Store release. Each change under android/ triggers the repository workflow to build another test APK. See the [Android-specific guide](android/README.md) for details.
-
-## Repository map
+## Project files
 
 | Path | Purpose |
 | --- | --- |
-| [outputs/index.html](outputs/index.html) | Self-contained browser prototype (HTML, CSS, and JavaScript) |
-| [android/](android/) | Native Android prototype written in Kotlin |
-| [android/README.md](android/README.md) | Android setup, test build, current milestone, and checks |
-| [TESTING.md](TESTING.md) | Manual browser prototype test notes |
+| [outputs/index.html](outputs/index.html) | Self-contained browser app (HTML, CSS, and JavaScript) |
+| [TESTING.md](TESTING.md) | Manual test notes for the web prototype |
+| [android/](android/) | Deferred experimental Android prototype |
 
-## Privacy and known limitations
+To run the static app locally, serve the `outputs/` directory with any static file server and open it in Chrome. No Bol backend or API key is currently required.
 
-- In the browser demo, Chrome speech recognition sends audio to Google. Recognized text is sent to an online translation service; Google Translate is the primary service and MyMemory is a backup.
-- Browser speech synthesis uses voices available on the device. Some language voices may not be installed.
-- Android translation runs on-device after the language models download, but current speech recognition requires internet. Do not assume the speech-recognition provider keeps audio only on the device.
-- Recognition and translation quality vary by language, pair, accent, device, and service. Short or partial phrases can be especially difficult to translate well.
-- This is a learning prototype, not a certified interpreter or a dependable tool for medical, legal, emergency, financial, or other high-stakes conversations.
+## Privacy and feedback
 
-Please avoid speaking passwords, health information, payment details, or other sensitive information into the browser demo.
-
-## Contributing and feedback
-
-Bug reports and focused feature ideas are welcome through [GitHub Issues](https://github.com/sp12331/bol-live-translation/issues). Include:
-
-- the browser or Android device and operating system;
-- the source and target languages;
-- what you tried and what you expected;
-- what happened, including approximate timing and any error message.
-
-For code changes, open a pull request with a concise summary and the checks you ran. See [TESTING.md](TESTING.md) and [android/README.md](android/README.md) for current manual checks.
+Chrome speech recognition and the online translation services process conversation data outside this page. Avoid passwords, health details, payment data, or other sensitive information. See the [GitHub issues](https://github.com/sp12331/bol-live-translation/issues) to report a problem. Include the browser/device, source and target languages, steps, approximate timing, and any visible error.
 
 ---
 
-Built as an evolving prototype for more natural, accessible conversations across Indian languages. Contributions that improve accuracy, accessibility, offline support, and measured end-to-end latency are especially useful.
+Built as an evolving experiment in accessible, natural conversation across languages. Contributions that make web speech turns more accurate, responsive, understandable, and privacy-conscious are welcome.

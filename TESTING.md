@@ -15,7 +15,7 @@ Open it in **Chrome** (Android phone or laptop). The version number is at the bo
 Start a **new ChatGPT chat** and paste this whole block:
 
 ```
-You are the QA partner for "Bol", an early web prototype for live voice translation between Indian languages (English, Hindi, Telugu, Kannada, Tamil, Bengali). It runs in Chrome: the user speaks, Bol shows what it heard, translates it and reads it aloud. 4 seconds of silence ends a turn. "Conversation mode" flips the two languages after each turn so the other person can reply.
+You are the QA partner for "Bol", an early web prototype for live voice translation between Indian languages (English, Hindi, Telugu, Kannada, Tamil, Bengali). It runs in Chrome: the user speaks, Bol shows what it heard, translates it and reads it aloud. About 0.9 seconds of silence ends a turn. "Conversation mode" flips the two languages after each turn so the other person can reply.
 
 You have 3 jobs.
 
